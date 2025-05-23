@@ -1,0 +1,81 @@
+""" Fuse is an SDK for the Braze REST-based API.
+
+It provides a simple and intuitive way to interact with the Braze API.
+
+The SDK is built on top of the requests library and supports Python 3.7+.
+"""
+
+__version__ = '0.1.0'
+
+
+# Import Core API client.
+from .core.client import ClientCore
+# Braze endpoint groups.
+from .endpoints.documentation import Documentation
+from .endpoints.email import Email
+from .endpoints.export import (
+    Export,
+    Campaigns,
+    Canvas,
+    CustomEvents,
+    KPIs,
+    Purchases,
+    Sessions,
+    Segments,
+    Users,
+)
+from .endpoints.messages import Schedule, Send
+from fuse.settings import Region
+from .endpoints.subscription_groups import SubscriptionGroups
+from .endpoints.templates import Templates
+from .endpoints.user_data import UserData
+from .utils import *
+
+# Manage datacenter allocation.
+datacenter = Region()
+
+
+class BrazeClient(ClientCore):
+
+    def __init__(self, api_key: str, region: str = 'EU-02', timeout: int = 30, **kwargs) -> None:
+        super(BrazeClient, self).__init__(api_key, region, timeout, **kwargs)
+
+        if region:
+            region = datacenter.map_region(region)
+        else:
+            region = datacenter.EU02
+
+        timeout = timeout
+
+        if kwargs.get('fast_json') and kwargs.get('fast_json') is True:
+            try:
+                import orjson
+            except ImportError as e:
+                raise ImportError(
+                    f"{e}, `orjson` library is required to use the Fuse SDK with `fast_json` serialization, "
+                    "please install with `pip install orjson`"
+                )
+
+        self.documentation = Documentation()
+        # Endpoints are grouped according to Braze model and documentation.
+        # Export group.
+        self.export = Export(api_key, region, timeout, **kwargs)
+        self.export_campaigns = Campaigns(api_key, region, timeout)
+        self.export_canvas = Canvas(api_key, region, timeout)
+        self.export_custom_events = CustomEvents(api_key, region, timeout)
+        self.export_kpis = KPIs(api_key, region, timeout)
+        self.export_purchases = Purchases(api_key, region, timeout)
+        self.export_segments = Segments(api_key, region, timeout)
+        self.export_sessions = Sessions(api_key, region, timeout)
+        self.export_users = Users(api_key, region, timeout, **kwargs)
+        # Email Lists & Addresses group.
+        self.email = Email(api_key, region, timeout)
+        # Messages group.
+        self.schedule = Schedule(api_key, region, timeout)
+        self.send = Send(api_key, region, timeout, **kwargs)
+        # Subscription Groups group.
+        self.subscription = SubscriptionGroups(api_key, region, timeout)
+        # Template group.
+        self.template = Templates(api_key, region, timeout)
+        # User Data group.
+        self.user = UserData(api_key, region, timeout)

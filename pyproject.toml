@@ -1,0 +1,60 @@
+[build-system]
+# Minimum requirements for the build system to execute.
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "braze-fuse"
+dynamic = ["version"]
+description = "SDK for working with the Braze REST-based API."
+readme = "README.md"
+authors = [
+  { name="Phil Davies", email="phil.in.code@gmail.com" },
+]
+license = {file = 'LICENSE'}
+requires-python = ">=3.9"
+
+keywords = [
+    "api",
+    "braze",
+    "sdk",
+    "tools"
+]
+classifiers = [
+    "Intended Audience :: Developers",
+    "Intended Audience :: Backend Engineers",
+    "Intended Audience :: BI and Data Engineers",
+    "Natural Language :: English",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Topic :: Braze/Engineering/API",
+    "Typing :: Typed",
+]
+
+dependencies = [
+    "requests==2.32.3"
+]
+
+[tool.setuptools.dynamic]
+version = {attr = "fuse.__version__"}
+
+[project.urls]
+Repository = "https://github.com/phil-in-code/fuse"
+Homepage = "https://github.com/phil-in-code/fuse"
+Issues = "https://github.com/phil-in-code/fuse/issues"
+
+[project.optional-dependencies]
+formatting = ["black==24.*"]
+json = ["orjson==3.10.*"]
+
+[tool.black]
+line-length = 79
+target-version = ['py39', 'py310', 'py311', 'py312', 'py313']

@@ -1,0 +1,4 @@
+black==24.*
+coverage==7.*
+pytest==8.*
+tox==4.*
