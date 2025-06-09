@@ -116,6 +116,7 @@ class RequestFields:
         broadcast = 'broadcast'
         campaign_id = 'campaign_id'
         end_time = 'end_time'
+        external_user_id = 'external_user_id'
         recipients = 'recipients'
         send_id = 'send_id'
         send_to_existing_only = 'send_to_existing_only'

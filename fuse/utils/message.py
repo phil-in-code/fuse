@@ -57,14 +57,14 @@ def recipient(
     _attributes = {}
 
     if not any([external_id, email]):
-        raise MissingIdentifierError("requires one of `external_id` or `email`")
+        raise MissingIdentifierError("requires one of `external_user_id` or `email`")
 
     if attributes:
         _attributes.update(attributes)
 
     if external_id:
-        data.update({RequestFields.User.external_id: external_id})
-        _attributes.update({RequestFields.User.external_id: external_id})
+        data.update({RequestFields.Message.external_user_id: external_id})
+        _attributes.update({RequestFields.Message.external_user_id: external_id})
 
     if email:
         if not external_id:

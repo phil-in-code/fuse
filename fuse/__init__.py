@@ -5,7 +5,7 @@ It provides a simple and intuitive way to interact with the Braze API.
 The SDK is built on top of the requests library and supports Python 3.7+.
 """
 
-__version__ = '0.8.0'
+__version__ = '0.8.1'
 
 
 # Import Core API client.
