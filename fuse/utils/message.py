@@ -16,6 +16,7 @@ def recipient(
         alias_label: str = None,
         prioritization: List[Prioritization] = None,
         trigger_properties: dict = None,
+        canvas_entry_properties: dict = None,
         send_to_existing_only: bool = True,
         attributes: dict = None,
 ) -> dict:
@@ -43,6 +44,8 @@ def recipient(
         but no prioritization is explicitly set.
     :param trigger_properties: A dictionary defining optional trigger property
         overrides.
+    :param canvas_entry_properties: Optional dictionary of properties to override
+        default canvas behaviors or provide additional context during message delivery.
     :param send_to_existing_only: Boolean indicating whether to exclusively send to
         existing recipients in the system. Defaults to True.
     :param attributes: A dictionary of custom attributes to associate with the
@@ -92,6 +95,9 @@ def recipient(
 
     if trigger_properties:
         data.update({RequestFields.Message.trigger_properties: trigger_properties})
+
+    if canvas_entry_properties:
+        data.update({RequestFields.Canvas.canvas_entry_properties: canvas_entry_properties})
 
     data.update({RequestFields.Message.send_to_existing_only: send_to_existing_only})
 

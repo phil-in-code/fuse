@@ -10,24 +10,31 @@ from fuse.utils import message
 
 braze = BrazeClient(os.environ['API_KEY'], fast_json=True)
 
-
-recipients  = message.recipient(
-    email=os.environ['EMAIL'],
-    trigger_properties={'event': 'dummy_event', 'value': '42'},
-    send_to_existing_only=True,
-)
-
 # (Supported) FUNCTION: [campaign, canvas]
 
 res: Union[BrazeResponse, None] = None
 
 if os.environ['FUNCTION'] == 'campaign':
+
+    recipients = message.recipient(
+        email=os.environ['EMAIL'],
+        trigger_properties={'type': 'dummy_event', 'value': '42'},
+        send_to_existing_only=True,
+    )
+
     res = braze.send.campaign(
         campaign_id=os.environ['CAMPAIGN_ID'],
         recipients=[recipients],
     )
 
 if os.environ['FUNCTION'] == 'canvas':
+
+    recipients = message.recipient(
+        email=os.environ['EMAIL'],
+        canvas_entry_properties={'type': 'example_event', 'value': '99'},
+        send_to_existing_only=True,
+    )
+
     res = braze.send.canvas_message(
         canvas_id=os.environ['CANVAS_ID'],
         recipients=[recipients],
