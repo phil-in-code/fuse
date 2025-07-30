@@ -37,6 +37,7 @@ class BrazeResponse(object):
         self._json = Union[dict, None]
         self._json_error = Union[dict, None]
 
+        self.fast_json = None
         for k, v in kwargs.items():
             if k.lower() == Options.JSON.custom_serializer:
                 self.fast_json = v

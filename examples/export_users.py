@@ -7,7 +7,7 @@ from fuse import BrazeClient
 from fuse.core.handlers.response import BrazeResponse
 
 
-braze = BrazeClient(os.environ['API_KEY'], fast_json=True)
+braze = BrazeClient(os.environ['API_KEY'], fast_json=False)
 
 
 # (Supported) FUNCTION: [profile_external_id, profile_email]

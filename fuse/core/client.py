@@ -45,6 +45,7 @@ class ClientCore(object):
         self.options = kwargs  # Optional client settings defined when initializing a new Client object.
 
         # Identify if performance JSON serialization is enabled.
+        self.fast_json = None
         for k, v in kwargs.items():
             if k.lower() == Options.JSON.custom_serializer:
                 self.fast_json = v
@@ -215,4 +216,4 @@ class ClientCore(object):
 
             return orjson.dumps(data)
         else:
-            json.dumps(data)
+            return json.dumps(data)
