@@ -89,7 +89,7 @@ class UserData(ClientCore):
             default.update({RequestFields.User.phone: phone})
 
         if merge_objects:
-            data.update({RequestFields.User.attributes: {'_merge_objects': True}})
+            default.update({'_merge_objects': True})
 
         # If this value is omitted, Braze will create a new user profile if the `external_id` does not already exist.
         if update_existing_only:
