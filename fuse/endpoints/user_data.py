@@ -12,7 +12,6 @@ from typing import List
 
 from fuse.core.client import ClientCore
 from fuse.core.handlers.response import BrazeResponse
-from fuse.core.model import MIME
 from fuse.endpoints.handlers.exceptions import MissingIdentifierError, UserRequestError
 from fuse.endpoints.models.common import Prioritization, RequestFields
 
@@ -64,8 +63,8 @@ class UserData(ClientCore):
         :param purchases: A list of dictionaries representing purchase data for the user.
         :param subscription_groups: A list of subscription groups linked to the user.
             Requires `attributes` to be provided.
-        :param merge_objects: When True, merges user attributes and events rather than
-            overwriting them.
+        :param merge_objects: When True, deep-merges nested custom attribute objects rather than
+            overwriting them. Applies to the attributes object only.
         :param update_existing_only: When True, prevents the creation of a new user
             profile if the `external_id` does not exist, and only updates existing profiles.
         :return: A BrazeResponse object containing the API response details.
@@ -88,9 +87,6 @@ class UserData(ClientCore):
         if phone:
             default.update({RequestFields.User.phone: phone})
 
-        if merge_objects:
-            default.update({'_merge_objects': True})
-
         # If this value is omitted, Braze will create a new user profile if the `external_id` does not already exist.
         if update_existing_only:
             default.update({'_update_existing_only': True})
@@ -111,7 +107,13 @@ class UserData(ClientCore):
             raise UserRequestError("subscription groups requires parent object: attributes")
 
         if attributes:
-            data.update({RequestFields.User.attributes: [{**default, **attributes[0]}]})
+            attribute = {**default, **attributes[0]}
+
+            # `_merge_objects` only applies to user attribute objects (nested custom attributes).
+            if merge_objects:
+                attribute.update({'_merge_objects': True})
+
+            data.update({RequestFields.User.attributes: [attribute]})
 
             if subscription_groups:
                 data[RequestFields.User.attributes][0].update(
@@ -121,7 +123,7 @@ class UserData(ClientCore):
         if events:
             data.update({RequestFields.User.events: [{**default, **events[0]}]})
 
-        if events:
+        if purchases:
             data.update({RequestFields.User.purchases: [{**default, **purchases[0]}]})
 
         return self.api_post('users/track', data)
@@ -130,8 +132,8 @@ class UserData(ClientCore):
         """ Tracks a batch of user-related data, such as attributes, events, and purchases,
         and sends it to the Braze API.
 
-        Each type of data can contain up to a maximum of 75 objects per request. The tracked data
-        is processed and sent with headers to designate a bulk request.
+        A request can contain up to 75 objects in total, combined across attributes, events
+        and purchases.
 
         The method will raise an error if limits are exceeded.
 
@@ -142,28 +144,27 @@ class UserData(ClientCore):
         :param purchases: A list of purchase objects to be tracked.
                           Each purchase object contains information about transactions made by users.
         :return: An instance of BrazeResponse containing the result of the post request.
-        :raises UserRequestError: If the number of attribute, event, or purchase objects exceeds the limit of 75.
+        :raises UserRequestError: If the combined number of attribute, event and purchase objects exceeds 75.
         """
 
-        headers = {MIME.Header.x_braze_bulk: True}
+        total = sum(len(_obj) for _obj in (attributes, events, purchases) if _obj)
+        if total > 75:
+            raise UserRequestError(
+                f"max objects (combined across attributes, events and purchases): 75, requested: {total}"
+            )
+
         data = {}
 
         if attributes:
-            if len(attributes) > 75:
-                raise UserRequestError(f"max attribute objects: 75, requested: {len(attributes)}")
             data.update({RequestFields.User.attributes: attributes})
 
         if events:
-            if len(events) > 75:
-                raise UserRequestError(f"max event objects: 75, requested: {len(events)}")
             data.update({RequestFields.User.events: events})
 
         if purchases:
-            if len(purchases) > 75:
-                raise UserRequestError(f"max purchase objects: 75, requested: {len(purchases)}")
             data.update({RequestFields.User.purchases: purchases})
 
-        return self.api_post('users/track', data, headers)
+        return self.api_post('users/track', data)
 
     def delete(self, external_ids: List[str]) -> BrazeResponse:
         """ Deletes multiple profiles based on the list of external IDs provided.
