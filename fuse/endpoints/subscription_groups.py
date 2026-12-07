@@ -1,4 +1,4 @@
-""" Subscription Groups Endpoints.
+"""Subscription Groups Endpoints.
 
 Use the Subscription Group REST APIs to programmatically manage the subscription groups that you have stored
 on the Braze dashboard, on the Subscription Group page. This applies to both SMS and email subscription groups.
@@ -8,24 +8,25 @@ https://www.braze.com/docs/api/endpoints/subscription_groups
 
 """
 
+from __future__ import annotations
+
 from fuse.core.client import ClientCore
 from fuse.core.handlers.response import BrazeResponse
 from fuse.endpoints.models.common import RequestFields
 
 
 class SubscriptionGroups(ClientCore):
-
     def __init__(self, api_key, region, timeout):
-        super(SubscriptionGroups, self).__init__(api_key, region, timeout)
+        super().__init__(api_key, region, timeout)
 
     def status(
-            self,
-            subscription_group_id: str,
-            external_id: str,
-            email: str = None,
-            phone: str = None,
+        self,
+        subscription_group_id: str,
+        external_id: str,
+        email: str | None = None,
+        phone: str | None = None,
     ) -> BrazeResponse:
-        """ Check the subscription status of a user in a specific subscription group.
+        """Check the subscription status of a user in a specific subscription group.
 
         This method checks the subscription status of a user in a specified
         subscription group. The user identification can be provided using
@@ -60,17 +61,17 @@ class SubscriptionGroups(ClientCore):
             data.pop(RequestFields.User.external_id)
             data.update({RequestFields.User.phone: phone})
 
-        return self.api_get('subscription/status/get', data)
+        return self.api_get("subscription/status/get", data)
 
     def list_groups(
-            self,
-            external_id: str,
-            email: str = None,
-            phone: str = None,
-            limit: int = None,
-            offset: int = None,
+        self,
+        external_id: str,
+        email: str | None = None,
+        phone: str | None = None,
+        limit: int | None = None,
+        offset: int | None = None,
     ) -> BrazeResponse:
-        """ Lists groups associated with a user based on their external identifier, email,
+        """Lists groups associated with a user based on their external identifier, email,
         or phone number.
 
         It retrieves data by making an API GET request to the `subscription/user/status` endpoint,
@@ -111,4 +112,4 @@ class SubscriptionGroups(ClientCore):
         if offset:
             data.update({RequestFields.Filter.offset: offset})
 
-        return self.api_get('subscription/user/status', data)
+        return self.api_get("subscription/user/status", data)

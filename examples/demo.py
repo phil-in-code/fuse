@@ -1,3 +1,1 @@
-""" Demonstration of the use of the package """
-
-pass
+"""Demonstration of the use of the package"""

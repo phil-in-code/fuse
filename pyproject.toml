@@ -52,9 +52,9 @@ Homepage = "https://github.com/phil-in-code/fuse"
 Issues = "https://github.com/phil-in-code/fuse/issues"
 
 [project.optional-dependencies]
-formatting = ["black==24.*"]
+formatting = ["ruff==0.16.*"]
 json = ["orjson==3.10.*"]
 
-[tool.black]
+[tool.ruff]
 line-length = 79
-target-version = ['py39', 'py310', 'py311', 'py312', 'py313']
+target-version = "py39"

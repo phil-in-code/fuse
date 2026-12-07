@@ -1,25 +1,28 @@
-""" HTTP Client
+"""HTTP Client
 
 Base http client for building a request object for sending to the Braze REST-API service.
 """
 
-import requests
+from __future__ import annotations
+
 from typing import Any
 
+import requests
 from requests import Response
 
-from .errors import BrazeClientError
 from fuse.core.model import HTTP, MIME
+
+from .errors import BrazeClientError
 
 
 def _http_request(
-        url: str,
-        method: str,
-        data: Any,
-        headers: dict = None,
-        timeout: int = 10,
+    url: str,
+    method: str,
+    data: Any,
+    headers: dict | None = None,
+    timeout: int = 10,
 ) -> Response:
-    """ Performs an HTTP request to the specified URL using the provided method, data,
+    """Performs an HTTP request to the specified URL using the provided method, data,
     headers, and timeout settings.
 
     Detailed summary:
@@ -59,8 +62,6 @@ def _http_request(
     if headers and isinstance(headers, dict):
         for k, v in headers.items():
             headers[k] = v
-    else:
-        headers = headers
 
     # Add customer Event-Agent header identifying the fuse client.
     headers.update({MIME.Header.user_agent: MIME.Header.UserAgent.fuse_client})
@@ -72,15 +73,11 @@ def _http_request(
             params=params,
             data=data,
             headers=headers,
-            timeout=(conn_timeout, read_timeout)
+            timeout=(conn_timeout, read_timeout),
         )
         return res
 
     except requests.HTTPError as e:
-        raise BrazeClientError(
-            str(e)
-        )
+        raise BrazeClientError(str(e))
     except requests.RequestException as e:
-        raise BrazeClientError(
-            str(e)
-        )
+        raise BrazeClientError(str(e))

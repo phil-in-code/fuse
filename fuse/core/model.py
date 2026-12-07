@@ -1,4 +1,4 @@
-""" Core Model: MIME Types, HTTP Methods, and more.
+"""Core Model: MIME Types, HTTP Methods, and more.
 
 Classes and constants related to the core model of the Fuse client.
 """
@@ -7,62 +7,62 @@ from fuse import __version__
 
 
 class API:
-    """ API Constants."""
+    """API Constants."""
 
     class Region:
-        """ API Regions - datacenter location for Braze Workspace."""
+        """API Regions - datacenter location for Braze Workspace."""
 
-        default = 'https://rest.fra-02.braze.eu'
+        default = "https://rest.fra-02.braze.eu"
 
 
 class HTTP:
-    """ HTTP Constants."""
+    """HTTP Constants."""
 
     class Method:
-        """ HTTP Methods."""
+        """HTTP Methods."""
 
-        get = 'GET'
-        post = 'POST'
-        put = 'PUT'
-        delete = 'DELETE'
-        patch = 'PATCH'
+        get = "GET"
+        post = "POST"
+        put = "PUT"
+        delete = "DELETE"
+        patch = "PATCH"
 
 
 class MIME:
-    """ MIME Types."""
+    """MIME Types."""
 
     class Header:
-        """ HTTP Header Constants."""
+        """HTTP Header Constants."""
 
-        authorization = 'Authorization'
-        content_type = 'Content-Type'
-        user_agent = 'User-Agent'
+        authorization = "Authorization"
+        content_type = "Content-Type"
+        user_agent = "User-Agent"
         # Custom header required for bulk user updates using the `track` endpoint.
-        x_braze_bulk = 'X-Braze-Bulk'
+        x_braze_bulk = "X-Braze-Bulk"
 
         class Authorization:
-            """ API Authorization strategies."""
+            """API Authorization strategies."""
 
-            basic = 'Basic'
-            bearer = 'Bearer'
+            basic = "Basic"
+            bearer = "Bearer"
 
         class ContentType:
-            """ HTTP Content Types."""
+            """HTTP Content Types."""
 
-            application_json = 'application/json'
-            text_plain = 'text/plain'
+            application_json = "application/json"
+            text_plain = "text/plain"
 
         class UserAgent:
-            """ User Agent Header."""
+            """User Agent Header."""
 
             fuse_client = f"python-fuse-client v{__version__}"
 
 
 class Options:
-    """ List of supported kwargs as client options."""
+    """List of supported kwargs as client options."""
 
     class JSON:
-        """ List of supported JSON options."""
+        """List of supported JSON options."""
 
         # Use the orjson package for improved JSON serialization and deserialization performance.
-        custom_serializer = 'fast_json'
+        custom_serializer = "fast_json"
