@@ -11,6 +11,7 @@ __version__ = "0.8.4"
 # Import Core API client.
 from fuse.settings import Region
 
+from . import utils  # noqa: F401 (keeps fuse.utils available)
 from .core.client import ClientCore
 
 # Braze endpoint groups.
@@ -31,7 +32,6 @@ from .endpoints.messages import Schedule, Send
 from .endpoints.subscription_groups import SubscriptionGroups
 from .endpoints.templates import Templates
 from .endpoints.user_data import UserData
-from .utils import *
 
 # Manage datacenter allocation.
 datacenter = Region()
