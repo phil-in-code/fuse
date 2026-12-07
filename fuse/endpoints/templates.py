@@ -29,9 +29,6 @@ class Templates(ClientCore):
     :type timeout: int
     """
 
-    def __init__(self, api_key, region, timeout):
-        super().__init__(api_key, region, timeout)
-
     def list(
         self,
         modified_after: str | None = None,

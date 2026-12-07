@@ -33,9 +33,6 @@ class Email(ClientCore):
     :type timeout: int
     """
 
-    def __init__(self, api_key, region, timeout):
-        super().__init__(api_key, region, timeout)
-
     def delete_subscription_state(
         self, email: str | None = None, phone: str | None = None
     ) -> BrazeResponse:

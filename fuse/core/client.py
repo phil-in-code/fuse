@@ -38,7 +38,7 @@ class ClientCore:
         self,
         api_key: str,
         region: str = API.Region.default,
-        timeout: int = 60,
+        timeout: int = 30,
         **kwargs,
     ):
         self.api_key = api_key

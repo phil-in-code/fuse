@@ -16,9 +16,6 @@ from fuse.endpoints.models.common import RequestFields
 
 
 class SubscriptionGroups(ClientCore):
-    def __init__(self, api_key, region, timeout):
-        super().__init__(api_key, region, timeout)
-
     def status(
         self,
         subscription_group_id: str,

@@ -35,9 +35,6 @@ class UserData(ClientCore):
     :type timeout: int
     """
 
-    def __init__(self, api_key, region, timeout):
-        super().__init__(api_key, region, timeout)
-
     def track(
         self,
         external_id: str | None = None,

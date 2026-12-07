@@ -20,7 +20,7 @@ def _http_request(
     method: str,
     data: Any,
     headers: dict | None = None,
-    timeout: int = 10,
+    timeout: int = 30,
 ) -> Response:
     """Performs an HTTP request to the specified URL using the provided method, data,
     headers, and timeout settings.
