@@ -12,7 +12,10 @@ from __future__ import annotations
 
 from fuse.core.client import ClientCore
 from fuse.core.handlers.response import BrazeResponse
-from fuse.endpoints.handlers.exceptions import MissingIdentifierError, UserRequestError
+from fuse.endpoints.handlers.exceptions import (
+    MissingIdentifierError,
+    UserRequestError,
+)
 from fuse.endpoints.models.common import Prioritization, RequestFields
 
 
@@ -113,7 +116,7 @@ class UserData(ClientCore):
 
             # `_merge_objects` only applies to user attribute objects (nested custom attributes).
             if merge_objects:
-                attribute.update({'_merge_objects': True})
+                attribute.update({"_merge_objects": True})
 
             data.update({RequestFields.User.attributes: [attribute]})
 
@@ -130,7 +133,9 @@ class UserData(ClientCore):
             )
 
         if purchases:
-            data.update({RequestFields.User.purchases: [{**default, **purchases[0]}]})
+            data.update(
+                {RequestFields.User.purchases: [{**default, **purchases[0]}]}
+            )
 
         return self.api_post("users/track", data)
 
@@ -155,7 +160,9 @@ class UserData(ClientCore):
         :raises UserRequestError: If the combined number of attribute, event and purchase objects exceeds 75.
         """
 
-        total = sum(len(_obj) for _obj in (attributes, events, purchases) if _obj)
+        total = sum(
+            len(_obj) for _obj in (attributes, events, purchases) if _obj
+        )
         if total > 75:
             raise UserRequestError(
                 f"max objects (combined across attributes, events and purchases): 75, requested: {total}"
@@ -172,7 +179,7 @@ class UserData(ClientCore):
         if purchases:
             data.update({RequestFields.User.purchases: purchases})
 
-        return self.api_post('users/track', data)
+        return self.api_post("users/track", data)
 
     def delete(self, external_ids: list[str]) -> BrazeResponse:
         """Deletes multiple profiles based on the list of external IDs provided.
