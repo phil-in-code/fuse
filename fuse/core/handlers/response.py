@@ -6,7 +6,7 @@ Provides handler classes and methods for interacting with Braze API responses.
 from __future__ import annotations
 
 import json
-from typing import Any, Union
+from typing import Any
 
 from requests import Response
 from requests.structures import CaseInsensitiveDict
@@ -36,8 +36,8 @@ class BrazeResponse:
 
     def __init__(self, response, **kwargs):
         self.response = response
-        self._json = Union[dict, None]
-        self._json_error = Union[dict, None]
+        self._json: Any = None
+        self._json_error: str | None = None
 
         self.fast_json = None
         for k, v in kwargs.items():
@@ -68,9 +68,9 @@ class BrazeResponse:
         :rtype: bool
         """
 
-        return self._json and str(self.response.status_code).startswith(
-            success_code_prefix
-        )
+        return self._json is not None and str(
+            self.response.status_code
+        ).startswith(success_code_prefix)
 
     def body(self, as_json=True) -> Any | dict | bytes:
         """Returns the body content of the response, either in JSON format or as
@@ -209,13 +209,14 @@ class BrazeResponse:
         """
 
         msg = ""
+        body = self._json if isinstance(self._json, dict) else {}
         # Braze returns multiple root key-names for errors.
-        if "error" in self._json:
-            if self._json.get("error", False):
-                msg = self._json.get("error", "")
-        elif "message" in self._json:
-            if self._json.get("message", False):
-                msg = self._json.get("message", "")
+        if "error" in body:
+            if body.get("error", False):
+                msg = body.get("error", "")
+        elif "message" in body:
+            if body.get("message", False):
+                msg = body.get("message", "")
         else:
             msg = "an error occurred but no details were provided"
 
@@ -296,12 +297,7 @@ class BrazeResponse:
         :rtype: Union[Any, None]
         """
 
-        field = None
-        for k, v in self.response.headers.items():
-            if k == header.lower():
-                field = v
-
-        return field
+        return self.response.headers.get(header)
 
 
 class BrazeResponseError:
@@ -321,12 +317,7 @@ class BrazeResponseError:
         self.code = code
         self.message = message
 
-    def code(self) -> int:
-        """Error code."""
-
-        return self.code
-
-    def message(self) -> str:
-        """Error message."""
-
-        return self.message
+    def __repr__(self) -> str:
+        return (
+            f"BrazeResponseError(code={self.code!r}, message={self.message!r})"
+        )
