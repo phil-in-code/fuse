@@ -143,7 +143,10 @@ class UserData(ClientCore):
         and sends it to the Braze API.
 
         A request can contain up to 75 objects in total, combined across attributes, events
-        and purchases.
+        and purchases. Braze's limit depends on your contract: 75 combined on current
+        (MAU-based) pricing, or 75 of each on legacy rate limits. This method enforces the
+        stricter combined limit so requests are valid on either.
+        See https://www.braze.com/docs/api/api_limits/
 
         The method will raise an error if limits are exceeded.
 
