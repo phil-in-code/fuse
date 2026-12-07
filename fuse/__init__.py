@@ -57,6 +57,10 @@ class BrazeClient(ClientCore):
                     "please install with `pip install orjson`"
                 )
 
+        # Share one session (connection pool and retry policy) across groups.
+        kwargs.pop("max_retries", None)
+        kwargs["session"] = self.session
+
         self.documentation = Documentation()
         # Endpoints are grouped according to Braze model and documentation.
         # Export group.
