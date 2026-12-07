@@ -54,11 +54,11 @@ class SubscriptionGroups(ClientCore):
         }
 
         if email:
-            data.pop(RequestFields.User.external_id)
+            data.pop(RequestFields.User.external_id, None)
             data.update({RequestFields.User.email: email})
 
         if phone:
-            data.pop(RequestFields.User.external_id)
+            data.pop(RequestFields.User.external_id, None)
             data.update({RequestFields.User.phone: phone})
 
         return self.api_get("subscription/status/get", data)
@@ -99,11 +99,11 @@ class SubscriptionGroups(ClientCore):
         data = {RequestFields.User.external_id: external_id}
 
         if email:
-            data.pop(RequestFields.User.external_id)
+            data.pop(RequestFields.User.external_id, None)
             data.update({RequestFields.User.email: email})
 
         if phone:
-            data.pop(RequestFields.User.external_id)
+            data.pop(RequestFields.User.external_id, None)
             data.update({RequestFields.User.phone: phone})
 
         if limit:

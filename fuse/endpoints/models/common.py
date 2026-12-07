@@ -99,6 +99,7 @@ class RequestFields:
         callback_endpoint = "callback_endpoint"
         custom_attributes_to_export = "custom_attributes_to_export"
         ending_at = "ending_at"
+        starting_at = "starting_at"
         fields_to_export = "fields_to_export"
         include_archived = "include_archived"
         last_edit_time = "last_edit.time[gt]"

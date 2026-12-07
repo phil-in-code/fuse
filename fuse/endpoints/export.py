@@ -272,8 +272,8 @@ class Canvas(ClientCore):
 
         data = {
             RequestFields.Canvas.canvas_id: canvas_id,
-            RequestFields.Filter.start_date: start_date,
-            RequestFields.Filter.end_date: end_date,
+            RequestFields.Export.starting_at: start_date,
+            RequestFields.Export.ending_at: end_date,
         }
 
         if days:
@@ -284,7 +284,9 @@ class Canvas(ClientCore):
             if days < 1:
                 raise CampaignExportError("length of days is less than min: 1")
 
-            data.pop(RequestFields.Filter.start_date)
+            # Braze takes either `length` or `starting_at`, not both.
+            data.pop(RequestFields.Export.starting_at)
+            data.update({RequestFields.Export.length: days})
 
         if include_variant_breakdown:
             data.update({RequestFields.Canvas.include_variant_breakdown: True})
@@ -958,7 +960,14 @@ class Users(ClientCore):
         """
 
         if any(
-            [external_ids, user_aliases, device_id, braze_id, email_address]
+            [
+                external_ids,
+                user_aliases,
+                device_id,
+                braze_id,
+                email_address,
+                phone,
+            ]
         ):
             data = {}
         else:
