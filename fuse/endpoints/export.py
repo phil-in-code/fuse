@@ -14,6 +14,7 @@ from fuse.core.client import ClientCore
 from fuse.core.handlers.response import BrazeResponse
 from fuse.endpoints.handlers.exceptions import (
     CampaignExportError,
+    CanvasExportError,
     MissingIdentifierError,
     SegmentExportError,
 )
@@ -266,8 +267,8 @@ class Canvas(ClientCore):
         :type include_deleted_step_data: bool, optional
         :return: Returns a BrazeResponse object containing the exported data.
         :rtype: BrazeResponse
-        :raises CampaignExportError: If the scope is not 'analytics' or 'summary'.
-        :raises CampaignExportError: If `days` is larger than 14 or less than 1.
+        :raises CanvasExportError: If the scope is not 'analytics' or 'summary'.
+        :raises CanvasExportError: If `days` is larger than 14 or less than 1.
         """
 
         data = {
@@ -278,11 +279,11 @@ class Canvas(ClientCore):
 
         if days:
             if days > 14:
-                raise CampaignExportError(
+                raise CanvasExportError(
                     "length of days is greater than max: 14"
                 )
             if days < 1:
-                raise CampaignExportError("length of days is less than min: 1")
+                raise CanvasExportError("length of days is less than min: 1")
 
             # Braze takes either `length` or `starting_at`, not both.
             data.pop(RequestFields.Export.starting_at)
@@ -302,7 +303,7 @@ class Canvas(ClientCore):
         elif scope.lower() == "summary":
             return self.api_get("canvas/data_summary", data)
         else:
-            raise CampaignExportError(
+            raise CanvasExportError(
                 "scope must be either 'analytics' or 'summary'"
             )
 

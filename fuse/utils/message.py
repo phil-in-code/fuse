@@ -24,9 +24,9 @@ def recipient(
     based on provided identifiers and attributes.
 
     A set of parameters can be used to identify the recipient, such as external ID,
-    email, or phone. Attributes and preferences such as prioritization and
+    or email. Attributes and preferences such as prioritization and
     trigger properties can also be configured. The function ensures that at least
-    one of `external_id`, `email`, or `phone` is supplied to identify the recipient.
+    one of `external_id` or `email` is supplied to identify the recipient.
     Additional validation is performed for alias-related fields to ensure they are
     used in pairs (`alias_name` and `alias_label`).
 
@@ -52,7 +52,7 @@ def recipient(
         recipient.
     :return: A dictionary containing the structured recipient data.
 
-    :raises MissingIdentifierError: If none of `external_id`, `email`, or `phone`
+    :raises MissingIdentifierError: If neither `external_id` nor `email`
         are provided, or if `alias_name` and `alias_label` are not properly paired.
     """
 
