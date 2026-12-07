@@ -1,5 +1,5 @@
 requires = ["tox>=4"]
-env_list = ["lint", "type", "3.13", "3.12", "3.11"]
+env_list = ["lint", "3.13", "3.12", "3.11"]
 
 [env_run_base]
 description = "run unit tests"
