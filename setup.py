@@ -1,17 +1,18 @@
 import sys
-from setuptools import setup, find_packages
+
+from setuptools import find_packages, setup
 
 
 def is_platform_windows() -> bool:
-    return sys.platform in ('win32', 'cygwin')
+    return sys.platform in ("win32", "cygwin")
 
 
 def is_platform_mac() -> bool:
-    return sys.platform == 'darwin'
+    return sys.platform == "darwin"
 
 
-setup_options = dict(
-    packages=find_packages(exclude=['tests*']),
-)
+setup_options = {
+    "packages": find_packages(exclude=["tests*"]),
+}
 
 setup(**setup_options)

@@ -1,31 +1,33 @@
-""" Fuse is an SDK for the Braze REST-based API.
+"""Fuse is an SDK for the Braze REST-based API.
 
 It provides a simple and intuitive way to interact with the Braze API.
 
 The SDK is built on top of the requests library and supports Python 3.7+.
 """
 
-__version__ = '0.8.4'
+__version__ = "0.8.4"
 
 
 # Import Core API client.
+from fuse.settings import Region
+
 from .core.client import ClientCore
+
 # Braze endpoint groups.
 from .endpoints.documentation import Documentation
 from .endpoints.email import Email
 from .endpoints.export import (
-    Export,
     Campaigns,
     Canvas,
     CustomEvents,
+    Export,
     KPIs,
     Purchases,
-    Sessions,
     Segments,
+    Sessions,
     Users,
 )
 from .endpoints.messages import Schedule, Send
-from fuse.settings import Region
 from .endpoints.subscription_groups import SubscriptionGroups
 from .endpoints.templates import Templates
 from .endpoints.user_data import UserData
@@ -36,20 +38,19 @@ datacenter = Region()
 
 
 class BrazeClient(ClientCore):
-
-    def __init__(self, api_key: str, region: str = 'EU-02', timeout: int = 30, **kwargs) -> None:
-        super(BrazeClient, self).__init__(api_key, region, timeout, **kwargs)
+    def __init__(
+        self, api_key: str, region: str = "EU-02", timeout: int = 30, **kwargs
+    ) -> None:
+        super().__init__(api_key, region, timeout, **kwargs)
 
         if region:
             region = datacenter.map_region(region)
         else:
             region = datacenter.EU02
 
-        timeout = timeout
-
-        if kwargs.get('fast_json') and kwargs.get('fast_json') is True:
+        if kwargs.get("fast_json") and kwargs.get("fast_json") is True:
             try:
-                import orjson
+                import orjson  # noqa: F401 (availability check)
             except ImportError as e:
                 raise ImportError(
                     f"{e}, `orjson` library is required to use the Fuse SDK with `fast_json` serialization, "
