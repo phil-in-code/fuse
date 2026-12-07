@@ -3,56 +3,58 @@
 Provides wrapper classes for endpoint related exceptions.
 """
 
+from fuse.core.errors import FuseError
 
-class CampaignExportError(Exception):
+
+class CampaignExportError(FuseError):
     """
     Exception raised when Campaign Export based request-build encounters an error.
     """
 
 
-class SegmentExportError(Exception):
+class SegmentExportError(FuseError):
     """
     Exception raised when Segment Export based request-build encounters an error
     """
 
 
-class UserExportError(Exception):
+class UserExportError(FuseError):
     """
     Exception raised when User Export based request-build encounters an error.
     """
 
 
-class EmailRequestError(Exception):
+class EmailRequestError(FuseError):
     """
     Exception raised when Email based request-build encounters an error.
     """
 
 
-class MessageRequestError(Exception):
+class MessageRequestError(FuseError):
     """
     Exception raised when Message based request-build encounters an error
     """
 
 
-class MissingFieldError(Exception):
+class MissingFieldError(FuseError):
     """
     Exception raised when an expected field is missing from the request.
     """
 
 
-class MissingIdentifierError(Exception):
+class MissingIdentifierError(FuseError):
     """
     Exception raised when a required identifier is missing from the request.
     """
 
 
-class TemplateRequestError(Exception):
+class TemplateRequestError(FuseError):
     """
     Exception raised when Template based request-build encounters an error.
     """
 
 
-class UserRequestError(Exception):
+class UserRequestError(FuseError):
     """
     Exception raised when User based request-build encounters an error.
     """

@@ -77,7 +77,5 @@ def _http_request(
         )
         return res
 
-    except requests.HTTPError as e:
-        raise BrazeClientError(str(e))
     except requests.RequestException as e:
-        raise BrazeClientError(str(e))
+        raise BrazeClientError(str(e)) from e
