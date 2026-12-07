@@ -159,11 +159,10 @@ class BrazeResponse:
         :rtype: str
         """
 
-        response_reason = None
         if self.response.reason:
-            response_reason = self.response.reason
+            return f"{self.response.status_code} {self.response.reason}"
 
-        return f"{self.response.status_code} {response_reason}"
+        return str(self.response.status_code)
 
     def error(self) -> bool | Any:
         """Determines the error state based on the response and returns an error object
