@@ -61,22 +61,26 @@ class BrazeClient(ClientCore):
         # Endpoints are grouped according to Braze model and documentation.
         # Export group.
         self.export = Export(api_key, region, timeout, **kwargs)
-        self.export_campaigns = Campaigns(api_key, region, timeout)
-        self.export_canvas = Canvas(api_key, region, timeout)
-        self.export_custom_events = CustomEvents(api_key, region, timeout)
-        self.export_kpis = KPIs(api_key, region, timeout)
-        self.export_purchases = Purchases(api_key, region, timeout)
-        self.export_segments = Segments(api_key, region, timeout)
-        self.export_sessions = Sessions(api_key, region, timeout)
+        self.export_campaigns = Campaigns(api_key, region, timeout, **kwargs)
+        self.export_canvas = Canvas(api_key, region, timeout, **kwargs)
+        self.export_custom_events = CustomEvents(
+            api_key, region, timeout, **kwargs
+        )
+        self.export_kpis = KPIs(api_key, region, timeout, **kwargs)
+        self.export_purchases = Purchases(api_key, region, timeout, **kwargs)
+        self.export_segments = Segments(api_key, region, timeout, **kwargs)
+        self.export_sessions = Sessions(api_key, region, timeout, **kwargs)
         self.export_users = Users(api_key, region, timeout, **kwargs)
         # Email Lists & Addresses group.
-        self.email = Email(api_key, region, timeout)
+        self.email = Email(api_key, region, timeout, **kwargs)
         # Messages group.
-        self.schedule = Schedule(api_key, region, timeout)
+        self.schedule = Schedule(api_key, region, timeout, **kwargs)
         self.send = Send(api_key, region, timeout, **kwargs)
         # Subscription Groups group.
-        self.subscription = SubscriptionGroups(api_key, region, timeout)
+        self.subscription = SubscriptionGroups(
+            api_key, region, timeout, **kwargs
+        )
         # Template group.
-        self.template = Templates(api_key, region, timeout)
+        self.template = Templates(api_key, region, timeout, **kwargs)
         # User Data group.
-        self.user = UserData(api_key, region, timeout)
+        self.user = UserData(api_key, region, timeout, **kwargs)

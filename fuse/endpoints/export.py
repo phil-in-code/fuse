@@ -34,9 +34,6 @@ class Export(ClientCore):
     :type timeout: int
     """
 
-    def __init__(self, api_key, region, timeout, **kwargs):
-        super().__init__(api_key, region, timeout, **kwargs)
-
     def details_request(
         self, key: str, _id: str, endpoint: str
     ) -> BrazeResponse:
@@ -73,9 +70,6 @@ class Campaigns(ClientCore):
     :ivar timeout: The timeout setting (in seconds) for API requests.
     :type timeout: int
     """
-
-    def __init__(self, api_key, region, timeout):
-        super().__init__(api_key, region, timeout)
 
     def analytics(
         self, campaign_id: str, days: int, end_date: str | None = None
@@ -226,9 +220,6 @@ class Canvas(ClientCore):
     :ivar timeout: Maximum timeout duration for API requests.
     :type timeout: int
     """
-
-    def __init__(self, api_key, region, timeout):
-        super().__init__(api_key, region, timeout)
 
     def export(
         self,
@@ -384,9 +375,6 @@ class CustomEvents(ClientCore):
     :type timeout: int
     """
 
-    def __init__(self, api_key, region, timeout):
-        super().__init__(api_key, region, timeout)
-
     def list(self, page: int | None = None) -> BrazeResponse:
         """Fetches a list of events with optional pagination.
 
@@ -480,9 +468,6 @@ class KPIs(ClientCore):
     :ivar timeout: Timeout duration for API request connections, in seconds.
     :type timeout: int
     """
-
-    def __init__(self, api_key, region, timeout):
-        super().__init__(api_key, region, timeout)
 
     def daily_users(
         self, days: int, end_date: str | None = None, app_id: str | None = None
@@ -624,9 +609,6 @@ class Purchases(ClientCore):
     :type timeout: int
     """
 
-    def __init__(self, api_key, region, timeout):
-        super().__init__(api_key, region, timeout)
-
     def list_products(self, page: str | None = None) -> BrazeResponse:
         """Fetches a list of products.
 
@@ -749,9 +731,6 @@ class Segments(ClientCore):
     :type timeout: int
     """
 
-    def __init__(self, api_key, region, timeout):
-        super().__init__(api_key, region, timeout)
-
     def list(self, page: int = 0, sort: str = "desc") -> BrazeResponse:
         """Retrieves a list of segments with optional pagination and sorting parameters.
 
@@ -852,9 +831,6 @@ class Sessions(ClientCore):
     :type timeout: int
     """
 
-    def __init__(self, api_key, region, timeout):
-        super().__init__(api_key, region, timeout)
-
     def app(
         self,
         days: int,
@@ -919,9 +895,6 @@ class Users(ClientCore):
     :ivar timeout: Timeout setting for API requests.
     :type timeout: int
     """
-
-    def __init__(self, api_key, region, timeout, **kwargs):
-        super().__init__(api_key, region, timeout, **kwargs)
 
     def profile(
         self,

@@ -35,9 +35,6 @@ class Schedule(ClientCore):
     :type timeout: int
     """
 
-    def __init__(self, api_key: str, region: str, timeout: int):
-        super().__init__(api_key, region, timeout)
-
     def list_upcoming_campaigns(self, end_time: str) -> BrazeResponse:
         """Retrieves a list of upcoming scheduled broadcast campaigns that are set to be sent
         or active before the specified end time.
@@ -56,9 +53,6 @@ class Schedule(ClientCore):
 
 
 class Send(ClientCore):
-    def __init__(self, api_key, region, timeout, **kwargs):
-        super().__init__(api_key, region, timeout, **kwargs)
-
     def create_id(
         self, campaign_id: str, send_id: str | None = None
     ) -> BrazeResponse:
