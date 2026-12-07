@@ -3,10 +3,10 @@
 Common models and metadata for supported endpoints.
 """
 
-from enum import Enum
+from enum import StrEnum
 
 
-class Prioritization(str, Enum):
+class Prioritization(StrEnum):
     """Enumeration for prioritization types.
 
     The Prioritization class is an enumeration that defines different types
@@ -33,10 +33,6 @@ class Prioritization(str, Enum):
     unidentified = "unidentified"
     most_recently_updated = "most_recently_updated"
     least_recently_updated = "least_recently_updated"
-
-    # Utilise str magic-method for custom string representation.
-    def __str__(self):
-        return str(self.value)
 
     @staticmethod
     def supported() -> list[str]:

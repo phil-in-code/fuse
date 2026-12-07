@@ -3,7 +3,7 @@
 Utils for working with date and time values.
 """
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 
 def iso8601_timestamp() -> str:
@@ -76,7 +76,7 @@ def iso8601_timestamp_days_ago(days_ago: int) -> str:
     """
 
     return (
-        (datetime.now(timezone.utc) - timedelta(days=days_ago))
+        (datetime.now(UTC) - timedelta(days=days_ago))
         .astimezone()
         .replace(microsecond=0)
         .isoformat()
