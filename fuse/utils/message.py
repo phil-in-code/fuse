@@ -57,28 +57,20 @@ def recipient(
     """
 
     data = {}
-    _attributes = {}
 
     if not any([external_id, email]):
         raise MissingIdentifierError(
             "requires one of `external_user_id` or `email`"
         )
 
-    if attributes:
-        _attributes.update(attributes)
-
     if external_id:
         data.update({RequestFields.Message.external_user_id: external_id})
-        _attributes.update(
-            {RequestFields.Message.external_user_id: external_id}
-        )
 
     if email:
         if not external_id:
             # The `external_id` supersedes `email` as the chosen identifier for sending
             #  as the `external_id` is uniqueness is more robust.
             data.update({RequestFields.User.email: email})
-        _attributes.update({RequestFields.User.email: email})
 
         if not prioritization:
             prioritization = [str(Prioritization.most_recently_updated)]
@@ -117,7 +109,7 @@ def recipient(
         {RequestFields.Message.send_to_existing_only: send_to_existing_only}
     )
 
-    # Add collected attributes fields to recipients object.
-    data.update({RequestFields.User.attributes: attributes})
+    if attributes:
+        data.update({RequestFields.User.attributes: attributes})
 
     return data
