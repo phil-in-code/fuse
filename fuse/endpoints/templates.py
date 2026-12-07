@@ -63,7 +63,7 @@ class Templates(ClientCore):
                 {RequestFields.Template.modified_after: modified_after}
             )
 
-        if modified_after:
+        if modified_before:
             data.update(
                 {RequestFields.Template.modified_before: modified_before}
             )
