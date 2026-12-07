@@ -2,16 +2,17 @@
 
 Core client for payload formatting and HTTP interactions.
 """
+from __future__ import annotations
 
 import json
-from typing import Any, Union
+from typing import Any
 
 from fuse.core.handlers.response import BrazeResponse
 from fuse.core.http_client import _http_request
 from fuse.core.model import API, HTTP, MIME, Options
 
 
-class ClientCore(object):
+class ClientCore:
     """ Provides functionality for interacting with the Braze API to perform various HTTP
     requests (GET, POST, DELETE) authenticated with an API key, and tailored to a
     specific region.
@@ -55,7 +56,7 @@ class ClientCore(object):
             endpoint: str,
             method: str,
             data: Any,
-            headers: dict = None,
+            headers: dict | None = None,
     ) -> BrazeResponse:
         """ Send an HTTP request to the specified endpoint using the given method, data, and headers.
 
@@ -75,7 +76,7 @@ class ClientCore(object):
             options configured.
         """
 
-        clean_endpoint  = endpoint[1:] if endpoint.startswith("/") else endpoint
+        clean_endpoint  = endpoint.removeprefix("/")
 
         url = f"{self.region}/{clean_endpoint}"
 
@@ -113,7 +114,7 @@ class ClientCore(object):
             endpoint: str,
             method: str,
             data: Any,
-            headers: dict = None,
+            headers: dict | None = None,
     ) -> BrazeResponse:
         """ Makes an API request to a specified endpoint with given method, data, and headers.
         This method sends a request to the Braze API and applies default headers if no
@@ -138,7 +139,7 @@ class ClientCore(object):
             self._default_headers(headers)
         )
 
-    def api_get(self, endpoint: str, data: dict = None, headers: dict = None) -> BrazeResponse:
+    def api_get(self, endpoint: str, data: dict | None = None, headers: dict | None = None) -> BrazeResponse:
         """ Executes an API GET request to the specified endpoint, optionally sending data
         and headers. This method communicates with the backend and is designed to
         handle the HTTP GET method, returning the server's response.
@@ -158,7 +159,7 @@ class ClientCore(object):
 
         return self._api_request(endpoint, HTTP.Method.get, data, headers)
 
-    def api_post(self, endpoint: str, data: dict, headers: dict = None) -> BrazeResponse:
+    def api_post(self, endpoint: str, data: dict, headers: dict | None = None) -> BrazeResponse:
         """ Sends a POST request to the specified API endpoint with the given data and headers.
 
         It formats the data as a JSON payload before making the request.
@@ -175,7 +176,7 @@ class ClientCore(object):
 
         return self._api_request(endpoint, HTTP.Method.post, self._format_json_payload(data), headers)
 
-    def api_delete(self, endpoint: str, data: dict = None, headers: dict = None) -> BrazeResponse:
+    def api_delete(self, endpoint: str, data: dict | None = None, headers: dict | None = None) -> BrazeResponse:
         """
         Performs a DELETE request to the specified API endpoint using the given data
         and headers.
@@ -197,7 +198,7 @@ class ClientCore(object):
 
         return self._api_request(endpoint, HTTP.Method.delete, data, headers)
 
-    def _format_json_payload(self, data: dict) -> Union[bytes, str, Any]:
+    def _format_json_payload(self, data: dict) -> bytes | str | Any:
         """ Formats the given data into a JSON payload using the appropriate serialization
         library. If `self.json_serialize` is enabled, it opts for `orjson` for enhanced
         JSON serialization and deserialization. Otherwise, it falls back to Python's

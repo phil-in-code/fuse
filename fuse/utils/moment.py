@@ -3,7 +3,7 @@
 Utils for working with date and time values.
 """
 
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 
 def iso8601_timestamp() -> str:
@@ -33,7 +33,8 @@ def iso8601_date(date: str, fmt='%Y%m%d') -> str:
     :return: The ISO 8601 string representation of the input date.
     """
 
-    dt = datetime.strptime(date, fmt).date()
+    # Only the calendar date is used, so a naive datetime is fine here.
+    dt = datetime.strptime(date, fmt).date()  # noqa: DTZ007
 
     return dt.isoformat()
 
@@ -51,7 +52,8 @@ def iso8601_date_days_ago(date: str, fmt='%Y%m%d') -> str:
     :return: A string representing the ISO 8601 formatted date of one day prior.
     """
 
-    dt = datetime.strptime(date, fmt).date()
+    # Only the calendar date is used, so a naive datetime is fine here.
+    dt = datetime.strptime(date, fmt).date()  # noqa: DTZ007
     dt = dt - timedelta(days=1)
 
     return dt.isoformat()
@@ -73,7 +75,7 @@ def iso8601_timestamp_days_ago(days_ago: int) -> str:
     :rtype: str
     """
 
-    return (datetime.today() - timedelta(days=days_ago)).astimezone().replace(microsecond=0).isoformat()
+    return (datetime.now(timezone.utc) - timedelta(days=days_ago)).astimezone().replace(microsecond=0).isoformat()
 
 
 def iso8601_timestamp_from_epoch(dt: int) -> str:

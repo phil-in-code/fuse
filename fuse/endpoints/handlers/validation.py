@@ -2,14 +2,13 @@
 
 Helper functions for validating common data values and objects related to Braze API requests.
 """
-
-from typing import List
+from __future__ import annotations
 
 from fuse.endpoints.handlers.exceptions import MissingFieldError
 from fuse.endpoints.models.common import Prioritization, RequestFields
 
 
-def if_greater_than(field: int, threshold: int, description: str = None) -> None:
+def if_greater_than(field: int, threshold: int, description: str | None = None) -> None:
     """ Evaluates if a given field value is greater than a specified threshold
     and raises a ValueError with a descriptive error message when the
     condition is met.
@@ -35,7 +34,7 @@ def if_greater_than(field: int, threshold: int, description: str = None) -> None
         raise ValueError(f"{error_message}")
 
 
-def email_prioritization(recipients: List[dict]) -> None:
+def email_prioritization(recipients: list[dict]) -> None:
     """ Evaluates and checks the validity of email recipients and their prioritization fields.
 
     This function ensures that each provided recipient dictionary includes the necessary

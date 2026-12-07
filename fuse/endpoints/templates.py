@@ -6,6 +6,7 @@ Resources:
 https://www.braze.com/docs/api/endpoints/templates
 
 """
+from __future__ import annotations
 
 from fuse.core.client import ClientCore
 from fuse.core.handlers.response import BrazeResponse
@@ -28,14 +29,14 @@ class Templates(ClientCore):
     """
 
     def __init__(self, api_key, region, timeout):
-        super(Templates, self).__init__(api_key, region, timeout)
+        super().__init__(api_key, region, timeout)
 
     def list(
             self,
-            modified_after: str = None,
-            modified_before: str = None,
-            limit: str = None,
-            offset: str = None,
+            modified_after: str | None = None,
+            modified_before: str | None = None,
+            limit: str | None = None,
+            offset: str | None = None,
     ) -> BrazeResponse:
         """ Fetches a list of email templates based on the provided filters.
 
@@ -70,7 +71,7 @@ class Templates(ClientCore):
 
         return self.api_get('templates/email/list', data)
 
-    def information(self, template_id: str = None) -> BrazeResponse:
+    def information(self, template_id: str | None = None) -> BrazeResponse:
         """ Retrieve information about a specific email template using its template ID.
 
         This method sends a GET request to the endpoint `templates/email/info`

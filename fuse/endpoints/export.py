@@ -7,8 +7,7 @@ Resources:
 https://www.braze.com/docs/api/endpoints/export
 
 """
-
-from typing import List
+from __future__ import annotations
 
 from fuse.core.client import ClientCore
 from fuse.core.handlers.response import BrazeResponse
@@ -35,7 +34,7 @@ class Export(ClientCore):
     """
 
     def __init__(self, api_key, region, timeout, **kwargs):
-        super(Export, self).__init__(api_key, region, timeout, **kwargs)
+        super().__init__(api_key, region, timeout, **kwargs)
 
     def details_request(self, key: str, _id: str, endpoint: str) -> BrazeResponse:
         """ Sends a GET request to retrieve details based on the provided key, ID, and endpoint.
@@ -73,9 +72,9 @@ class Campaigns(ClientCore):
     """
 
     def __init__(self, api_key, region, timeout):
-        super(Campaigns, self).__init__(api_key, region, timeout)
+        super().__init__(api_key, region, timeout)
 
-    def analytics(self, campaign_id: str, days: int, end_date: str = None) -> BrazeResponse:
+    def analytics(self, campaign_id: str, days: int, end_date: str | None = None) -> BrazeResponse:
         """ Fetches campaign analytics data for a given campaign within a specific time range.
 
         This method retrieves data points related to the provided campaign ID over a
@@ -123,7 +122,7 @@ class Campaigns(ClientCore):
 
         return self.api_get('campaigns/details', data)
 
-    def list(self, page: int = 0, sort: str = 'desc', archived: bool = False, last_edit: str = None) -> BrazeResponse:
+    def list(self, page: int = 0, sort: str = 'desc', archived: bool = False, last_edit: str | None = None) -> BrazeResponse:
         """ Retrieves a list of campaigns based on the provided filtering options.
 
         This function interacts with the API to fetch campaigns by applying filters such as pagination,
@@ -155,7 +154,7 @@ class Campaigns(ClientCore):
 
         return self.api_get('campaigns/list', data)
 
-    def send(self, campaign_id: str, send_id: str, days: int, end_date: str = None) -> BrazeResponse:
+    def send(self, campaign_id: str, send_id: str, days: int, end_date: str | None = None) -> BrazeResponse:
         """ Sends a timeseries request for a specific campaign and send ID.
 
         The function validates the provided `days` value for being within the allowed range,
@@ -205,7 +204,7 @@ class Canvas(ClientCore):
     """
 
     def __init__(self, api_key, region, timeout):
-        super(Canvas, self).__init__(api_key, region, timeout)
+        super().__init__(api_key, region, timeout)
 
     def export(
             self,
@@ -213,7 +212,7 @@ class Canvas(ClientCore):
             canvas_id: str,
             start_date: str,
             end_date: str,
-            days: int = None,
+            days: int | None = None,
             include_variant_breakdown: bool = False,
             include_step_breakdown: bool = False,
             include_deleted_step_data: bool = False,
@@ -296,7 +295,7 @@ class Canvas(ClientCore):
 
         return self.api_get('canvas/details', data)
 
-    def list(self, page: int = 0, sort: str = 'desc', archived=False, last_edit: str = None) -> BrazeResponse:
+    def list(self, page: int = 0, sort: str = 'desc', archived=False, last_edit: str | None = None) -> BrazeResponse:
         """ Lists canvas data from the Braze API with optional filters for pagination,
         sorting, and other information.
 
@@ -350,9 +349,9 @@ class CustomEvents(ClientCore):
     """
 
     def __init__(self, api_key, region, timeout):
-        super(CustomEvents, self).__init__(api_key, region, timeout)
+        super().__init__(api_key, region, timeout)
 
-    def list(self, page: int = None) -> BrazeResponse:
+    def list(self, page: int | None = None) -> BrazeResponse:
         """ Fetches a list of events with optional pagination.
 
         This method interacts with the API endpoint to retrieve a list of events.
@@ -378,10 +377,10 @@ class CustomEvents(ClientCore):
             self,
             event: str,
             days: int,
-            unit: str = None,
-            end_date: str = None,
-            app_id: str = None,
-            segment_id: str = None,
+            unit: str | None = None,
+            end_date: str | None = None,
+            app_id: str | None = None,
+            segment_id: str | None = None,
     ) -> BrazeResponse:
         """ Generates analytics data for a specified custom event over a given time frame.
 
@@ -444,9 +443,9 @@ class KPIs(ClientCore):
     """
 
     def __init__(self, api_key, region, timeout):
-        super(KPIs, self).__init__(api_key, region, timeout)
+        super().__init__(api_key, region, timeout)
 
-    def daily_users(self, days: int, end_date: str = None, app_id: str = None) -> BrazeResponse:
+    def daily_users(self, days: int, end_date: str | None = None, app_id: str | None = None) -> BrazeResponse:
         """ Retrieves daily user statistics for a specified number of days, with optional
         specifications for an ending date and application ID. The method communicates
         with the Braze API and fetches the data series for new users keyed by the provided
@@ -478,7 +477,7 @@ class KPIs(ClientCore):
 
         return self.api_get('kpi/new_users/data_series', data)
 
-    def daily_actives(self, days: int, end_date: str = None, app_id: str = None) -> BrazeResponse:
+    def daily_actives(self, days: int, end_date: str | None = None, app_id: str | None = None) -> BrazeResponse:
         """ Fetches daily active user (DAU) data series from the Braze API.
 
         This method retrieves the DAU statistics for the specified number of days. Optionally,
@@ -508,7 +507,7 @@ class KPIs(ClientCore):
 
         return self.api_get('kpi/dau/data_series', data)
 
-    def monthly_actives(self, days: int, end_date: str = None, app_id: str = None) -> BrazeResponse:
+    def monthly_actives(self, days: int, end_date: str | None = None, app_id: str | None = None) -> BrazeResponse:
         """ Fetches a data series of monthly active users (MAU) statistics for the
         specified application and time period.
 
@@ -537,7 +536,7 @@ class KPIs(ClientCore):
 
         return self.api_get('kpi/mau/data_series', data)
 
-    def app_uninstalls(self, days: int, end_date: str = None, app_id: str = None) -> BrazeResponse:
+    def app_uninstalls(self, days: int, end_date: str | None = None, app_id: str | None = None) -> BrazeResponse:
         """ Fetches the uninstallation data series for an application from the Braze API.
 
         This function retrieves the metrics representing app uninstalls over a specified
@@ -579,9 +578,9 @@ class Purchases(ClientCore):
     """
 
     def __init__(self, api_key, region, timeout):
-        super(Purchases, self).__init__(api_key, region, timeout)
+        super().__init__(api_key, region, timeout)
 
-    def list_products(self, page: str = None) -> BrazeResponse:
+    def list_products(self, page: str | None = None) -> BrazeResponse:
         """ Fetches a list of products.
 
         This method retrieves a list of products from the endpoint 'purchases/product_list'.
@@ -603,10 +602,10 @@ class Purchases(ClientCore):
     def revenue(
             self,
             days: int,
-            end_date: str = None,
-            unit: str = None,
-            app_id: str = None,
-            product: str = None,
+            end_date: str | None = None,
+            unit: str | None = None,
+            app_id: str | None = None,
+            product: str | None = None,
     ) -> BrazeResponse:
         """ Retrieve revenue data over a specified time range and grouping criteria.
 
@@ -647,10 +646,10 @@ class Purchases(ClientCore):
     def quantity(
             self,
             days: int,
-            end_date: str = None,
-            unit: str = None,
-            app_id: str = None,
-            product: str = None,
+            end_date: str | None = None,
+            unit: str | None = None,
+            app_id: str | None = None,
+            product: str | None = None,
     ) -> BrazeResponse:
         """ Retrieve a series of purchase quantities within a given time period,
         optionally filtered by date range, unit, app ID, or product.
@@ -704,7 +703,7 @@ class Segments(ClientCore):
     """
 
     def __init__(self, api_key, region, timeout):
-        super(Segments, self).__init__(api_key, region, timeout)
+        super().__init__(api_key, region, timeout)
 
     def list(self, page: int = 0, sort: str = 'desc') -> BrazeResponse:
         """ Retrieves a list of segments with optional pagination and sorting parameters.
@@ -734,7 +733,7 @@ class Segments(ClientCore):
 
         return self.api_get('segments/list', data)
 
-    def analytics(self, segment_id: str, days: int, end_date: str = None) -> BrazeResponse:
+    def analytics(self, segment_id: str, days: int, end_date: str | None = None) -> BrazeResponse:
         """ Analyzes data related to a specific segment over a specified time period.
 
         This method queries the Braze API to fetch analytics for a given segment
@@ -802,15 +801,15 @@ class Sessions(ClientCore):
     """
 
     def __init__(self, api_key, region, timeout):
-        super(Sessions, self).__init__(api_key, region, timeout)
+        super().__init__(api_key, region, timeout)
 
     def app(
             self,
             days: int,
-            unit: str = None,
-            end_date: str = None,
-            app_id: str = None,
-            segment_id: str = None,
+            unit: str | None = None,
+            end_date: str | None = None,
+            app_id: str | None = None,
+            segment_id: str | None = None,
     ) -> BrazeResponse:
         """ Retrieves session data based on the given parameters, formatted as a time series.
 
@@ -870,17 +869,17 @@ class Users(ClientCore):
     """
 
     def __init__(self, api_key, region, timeout, **kwargs):
-        super(Users, self).__init__(api_key, region, timeout, **kwargs)
+        super().__init__(api_key, region, timeout, **kwargs)
 
     def profile(
             self,
-            external_ids: List[str] = None,
-            user_aliases: List[dict] = None,
-            device_id: str = None,
-            braze_id: str = None,
-            email_address: str = None,
-            phone: str = None,
-            fields_to_export: List[str] = None,
+            external_ids: list[str] | None = None,
+            user_aliases: list[dict] | None = None,
+            device_id: str | None = None,
+            braze_id: str | None = None,
+            email_address: str | None = None,
+            phone: str | None = None,
+            fields_to_export: list[str] | None = None,
     ) -> BrazeResponse:
         """
         Exports user profile data from the Braze system based on specified identifiers
@@ -939,10 +938,10 @@ class Users(ClientCore):
     def segment(
             self,
             segment_id: str,
-            fields_to_export: List[str],
-            callback_endpoint: str = None,
-            custom_attributes: List[str] = None,
-            output_format: str = None,
+            fields_to_export: list[str],
+            callback_endpoint: str | None = None,
+            custom_attributes: list[str] | None = None,
+            output_format: str | None = None,
     ) -> BrazeResponse:
         """ Exports information related to a specified segment's users based on the provided parameters.
 
@@ -979,9 +978,9 @@ class Users(ClientCore):
 
     def export_control_group(
             self,
-            fields_to_export: List[str],
-            callback_endpoint: str = None,
-            output_format: str = None,
+            fields_to_export: list[str],
+            callback_endpoint: str | None = None,
+            output_format: str | None = None,
     ) -> BrazeResponse:
         """
         Exports data related to the global control group using the provided parameters.

@@ -2,23 +2,22 @@
 
 Helper functions for working with the Braze Message API.
 """
-
-from typing import List
+from __future__ import annotations
 
 from fuse.endpoints.handlers.exceptions import MissingIdentifierError
 from fuse.endpoints.models.common import Prioritization, RequestFields
 
 
 def recipient(
-        external_id: str = None,
-        email: str = None,
-        alias_name: str = None,
-        alias_label: str = None,
-        prioritization: List[Prioritization] = None,
-        trigger_properties: dict = None,
-        canvas_entry_properties: dict = None,
+        external_id: str | None = None,
+        email: str | None = None,
+        alias_name: str | None = None,
+        alias_label: str | None = None,
+        prioritization: list[Prioritization] | None = None,
+        trigger_properties: dict | None = None,
+        canvas_entry_properties: dict | None = None,
         send_to_existing_only: bool = True,
-        attributes: dict = None,
+        attributes: dict | None = None,
 ) -> dict:
     """ Constructs a dictionary representing recipient data for a notification system
     based on provided identifiers and attributes.

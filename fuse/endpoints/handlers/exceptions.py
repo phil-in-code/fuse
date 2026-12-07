@@ -9,7 +9,6 @@ class CampaignExportError(Exception):
     Exception raised when Campaign Export based request-build encounters an error.
     """
 
-    pass
 
 
 class SegmentExportError(Exception):
@@ -17,7 +16,6 @@ class SegmentExportError(Exception):
     Exception raised when Segment Export based request-build encounters an error
     """
 
-    pass
 
 
 class UserExportError(Exception):
@@ -25,7 +23,6 @@ class UserExportError(Exception):
     Exception raised when User Export based request-build encounters an error.
     """
 
-    pass
 
 
 class EmailRequestError(Exception):
@@ -33,7 +30,6 @@ class EmailRequestError(Exception):
     Exception raised when Email based request-build encounters an error.
     """
 
-    pass
 
 
 class MessageRequestError(Exception):
@@ -41,7 +37,6 @@ class MessageRequestError(Exception):
     Exception raised when Message based request-build encounters an error
     """
 
-    pass
 
 
 class MissingFieldError(Exception):
@@ -49,7 +44,6 @@ class MissingFieldError(Exception):
     Exception raised when an expected field is missing from the request.
     """
 
-    pass
 
 
 class MissingIdentifierError(Exception):
@@ -57,7 +51,6 @@ class MissingIdentifierError(Exception):
     Exception raised when a required identifier is missing from the request.
     """
 
-    pass
 
 
 class TemplateRequestError(Exception):
@@ -65,7 +58,6 @@ class TemplateRequestError(Exception):
     Exception raised when Template based request-build encounters an error.
     """
 
-    pass
 
 
 class UserRequestError(Exception):
@@ -73,4 +65,3 @@ class UserRequestError(Exception):
     Exception raised when User based request-build encounters an error.
     """
 
-    pass

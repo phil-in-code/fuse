@@ -1,18 +1,17 @@
 """ Examples: Send Endpoints."""
+from __future__ import annotations
 
 import os
-from typing import Union
 
 from fuse import BrazeClient
 from fuse.core.handlers.response import BrazeResponse
 from fuse.utils import message
 
-
 braze = BrazeClient(os.environ['API_KEY'], fast_json=True)
 
 # (Supported) FUNCTION: [campaign, canvas]
 
-res: Union[BrazeResponse, None] = None
+res: BrazeResponse | None = None
 
 if os.environ['FUNCTION'] == 'campaign':
 

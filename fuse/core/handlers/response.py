@@ -2,9 +2,10 @@
 
 Provides handler classes and methods for interacting with Braze API responses.
 """
+from __future__ import annotations
 
 import json
-from typing import Any, Optional, Union
+from typing import Any, Union
 
 from requests import Response
 from requests.structures import CaseInsensitiveDict
@@ -12,7 +13,7 @@ from requests.structures import CaseInsensitiveDict
 from fuse.core.model import Options
 
 
-class BrazeResponse(object):
+class BrazeResponse:
     """ Represents a Braze API response.
 
     The BrazeResponse class provides utilities for interpreting and processing
@@ -68,7 +69,7 @@ class BrazeResponse(object):
 
         return self._json and str(self.response.status_code).startswith(success_code_prefix)
 
-    def body(self, as_json=True) -> Union[Any, dict, bytes]:
+    def body(self, as_json=True) -> Any | dict | bytes:
         """ Returns the body content of the response, either in JSON format or as
         raw bytes, depending on the input parameter.
 
@@ -161,7 +162,7 @@ class BrazeResponse(object):
 
         return f"{self.response.status_code} {response_reason}"
 
-    def error(self) -> Union[bool, Any]:
+    def error(self) -> bool | Any:
         """ Determines the error state based on the response and returns an error object
         if applicable.
 
@@ -217,7 +218,7 @@ class BrazeResponse(object):
 
         return str(msg)
 
-    def rate_limit(self, header: str = 'X-RateLimit-Limit') -> Optional[int]:
+    def rate_limit(self, header: str = 'X-RateLimit-Limit') -> int | None:
         """ Evaluates the rate limit value from a specific header in the HTTP response.
 
         The method extracts a numeric rate limit value from the provided header and returns it as an integer.
@@ -234,7 +235,7 @@ class BrazeResponse(object):
 
         return int(val) if val else None
 
-    def rate_limit_remaining(self, header: str = 'X-RateLimit-Remaining') -> Optional[int]:
+    def rate_limit_remaining(self, header: str = 'X-RateLimit-Remaining') -> int | None:
         """ Retrieve the remaining rate limit from the headers.
 
         This method extracts the rate limit information from the provided
@@ -254,7 +255,7 @@ class BrazeResponse(object):
 
         return int(val) if val else None
 
-    def rate_limit_reset(self, header: str = 'X-RateLimit-Reset') -> Optional[int]:
+    def rate_limit_reset(self, header: str = 'X-RateLimit-Reset') -> int | None:
         """ Extract and convert the rate limit reset value from the provided HTTP headers
         as a Unix timestamp (epoch time in seconds).
 
@@ -273,7 +274,7 @@ class BrazeResponse(object):
 
         return int(val) if val else None
 
-    def _field_from_headers(self, header: str) -> Union[Any, None]:
+    def _field_from_headers(self, header: str) -> Any | None:
         """ Extracts a specific header value from the response headers.
 
         This method searches for a header in the response headers dictionary
@@ -296,7 +297,7 @@ class BrazeResponse(object):
         return field
 
 
-class BrazeResponseError(object):
+class BrazeResponseError:
     """ Braze error response handler.
 
     This class represents an error response from Braze's API. It encapsulates

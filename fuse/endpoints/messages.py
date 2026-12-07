@@ -8,12 +8,14 @@ Resources:
 https://www.braze.com/docs/api/endpoints/messaging
 
 """
-
-from typing import List
+from __future__ import annotations
 
 from fuse.core.client import ClientCore
 from fuse.core.handlers.response import BrazeResponse
-from fuse.endpoints.handlers.validation import email_prioritization, if_greater_than
+from fuse.endpoints.handlers.validation import (
+    email_prioritization,
+    if_greater_than,
+)
 from fuse.endpoints.models.common import RequestFields
 
 
@@ -33,7 +35,7 @@ class Schedule(ClientCore):
     """
 
     def __init__(self, api_key: str, region: str, timeout: int):
-        super(Schedule, self).__init__(api_key, region, timeout)
+        super().__init__(api_key, region, timeout)
 
     def list_upcoming_campaigns(self, end_time: str) -> BrazeResponse:
         """ Retrieves a list of upcoming scheduled broadcast campaigns that are set to be sent
@@ -55,9 +57,9 @@ class Schedule(ClientCore):
 class Send(ClientCore):
 
     def __init__(self, api_key, region, timeout, **kwargs):
-        super(Send, self).__init__(api_key, region, timeout, **kwargs)
+        super().__init__(api_key, region, timeout, **kwargs)
 
-    def create_id(self, campaign_id: str, send_id: str = None) -> BrazeResponse:
+    def create_id(self, campaign_id: str, send_id: str | None = None) -> BrazeResponse:
         """ Generates and sends a request to create an ID for a campaign along with an optional send ID.
 
         The method constructs the required data payload and utilizes the Braze API endpoint
@@ -81,12 +83,12 @@ class Send(ClientCore):
     def campaign(
             self,
             campaign_id: str,
-            send_id: str = None,
-            trigger_properties: dict = None,
+            send_id: str | None = None,
+            trigger_properties: dict | None = None,
             broadcast: bool = False,
-            audience: dict = None,
-            recipients: List[dict] = None,
-            attachment: List[dict] = None,
+            audience: dict | None = None,
+            recipients: list[dict] | None = None,
+            attachment: list[dict] | None = None,
     ) -> BrazeResponse:
         """ Sends a campaign trigger via the Braze API. This allows triggering a predefined campaign
         with specified recipients, audience, or additional properties.
@@ -139,10 +141,10 @@ class Send(ClientCore):
     def canvas_message(
             self,
             canvas_id: str,
-            canvas_entry_properties: dict = None,
+            canvas_entry_properties: dict | None = None,
             broadcast: bool = False,
-            audience: dict = None,
-            recipients: List[dict] = None,
+            audience: dict | None = None,
+            recipients: list[dict] | None = None,
     ) -> BrazeResponse:
         """ Sends a message via a specified canvas in the Braze customer engagement platform.
 

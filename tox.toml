@@ -9,5 +9,8 @@ commands = [["pytest", { replace = "posargs", default = ["tests"], extend = true
 [env.lint]
 description = "run linters"
 skip_install = true
-deps = ["black"]
-commands = [["black", { replace = "posargs", default = ["."], extend = true} ]]
+deps = ["ruff"]
+commands = [
+    ["ruff", "check", { replace = "posargs", default = ["."], extend = true }],
+    ["ruff", "format", { replace = "posargs", default = ["."], extend = true }],
+]

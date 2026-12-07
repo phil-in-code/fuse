@@ -7,13 +7,15 @@ Resources:
 https://www.braze.com/docs/api/endpoints/user_data
 
 """
-
-from typing import List
+from __future__ import annotations
 
 from fuse.core.client import ClientCore
 from fuse.core.handlers.response import BrazeResponse
 from fuse.core.model import MIME
-from fuse.endpoints.handlers.exceptions import MissingIdentifierError, UserRequestError
+from fuse.endpoints.handlers.exceptions import (
+    MissingIdentifierError,
+    UserRequestError,
+)
 from fuse.endpoints.models.common import Prioritization, RequestFields
 
 
@@ -34,17 +36,17 @@ class UserData(ClientCore):
     """
 
     def __init__(self, api_key, region, timeout):
-        super(UserData, self).__init__(api_key, region, timeout)
+        super().__init__(api_key, region, timeout)
 
     def track(
             self,
-            external_id: str = None,
-            email: str = None,
-            phone: str = None,
-            attributes: List[dict] = None,
-            events: List[dict] = None,
-            purchases: List[dict] = None,
-            subscription_groups: List[dict] = None,
+            external_id: str | None = None,
+            email: str | None = None,
+            phone: str | None = None,
+            attributes: list[dict] | None = None,
+            events: list[dict] | None = None,
+            purchases: list[dict] | None = None,
+            subscription_groups: list[dict] | None = None,
             merge_objects: bool = False,
             update_existing_only: bool = False,
     ) -> BrazeResponse:
@@ -165,7 +167,7 @@ class UserData(ClientCore):
 
         return self.api_post('users/track', data, headers)
 
-    def delete(self, external_ids: List[str]) -> BrazeResponse:
+    def delete(self, external_ids: list[str]) -> BrazeResponse:
         """ Deletes multiple profiles based on the list of external IDs provided.
 
         The method sends a POST request to delete the specified user profiles from the system.
@@ -192,8 +194,8 @@ class UserData(ClientCore):
     def merge_email(
             self,
             email: str,
-            merge_prioritization: List[str] = None,
-            keep_prioritization: List[str] = None,
+            merge_prioritization: list[str] | None = None,
+            keep_prioritization: list[str] | None = None,
     ) -> BrazeResponse:
         """ Merges user profiles in the system based on the provided email address.
 

@@ -7,8 +7,7 @@ Resources:
 https://www.braze.com/docs/api/endpoints/email
 
 """
-
-from typing import List, Union
+from __future__ import annotations
 
 from fuse.core.client import ClientCore
 from fuse.core.handlers.response import BrazeResponse
@@ -34,9 +33,9 @@ class Email(ClientCore):
     """
 
     def __init__(self, api_key, region, timeout):
-        super(Email, self).__init__(api_key, region, timeout)
+        super().__init__(api_key, region, timeout)
 
-    def delete_subscription_state(self, email: str = None, phone: str = None) -> BrazeResponse:
+    def delete_subscription_state(self, email: str | None = None, phone: str | None = None) -> BrazeResponse:
         """ Deletes the subscription state for a user based on the provided identifier.
 
         This method removes the subscription state of a user identified by either their email or phone number.
@@ -71,11 +70,11 @@ class Email(ClientCore):
 
     def list_hard_bounces(
             self,
-            start_date: str = None,
-            end_date: str = None,
+            start_date: str | None = None,
+            end_date: str | None = None,
             limit: int = 100,
-            offset: int = None,
-            email: str = None,
+            offset: int | None = None,
+            email: str | None = None,
     ) -> BrazeResponse:
         """ Retrieves a list of hard bounce events for emails. A hard bounce occurs when an
         email cannot be delivered permanently due to issues such as an invalid email
@@ -118,7 +117,7 @@ class Email(ClientCore):
 
         return self.api_get('email/hard_bounces', data)
 
-    def list_subscription_state(self, email: str = None, phone: str = None) -> BrazeResponse:
+    def list_subscription_state(self, email: str | None = None, phone: str | None = None) -> BrazeResponse:
         """ Retrieves the subscription state of a user identified by their email or phone number.
 
         This function interacts with the Braze API to fetch the user's subscription state.
@@ -151,12 +150,12 @@ class Email(ClientCore):
 
     def list_unsubscribed(
             self,
-            start_date: str = None,
-            end_date: str = None,
+            start_date: str | None = None,
+            end_date: str | None = None,
             limit: int = 100,
-            offset: int = None,
-            sort: str = None,
-            email: str = None,
+            offset: int | None = None,
+            sort: str | None = None,
+            email: str | None = None,
     ) -> BrazeResponse:
         """ Fetches a list of unsubscribed emails based on the given filters.
 
@@ -202,7 +201,7 @@ class Email(ClientCore):
 
         return self.api_get('email/unsubscribes', data)
 
-    def change_subscription_status(self, email: Union[str, List[str]], subscription_state: str) -> BrazeResponse:
+    def change_subscription_status(self, email: str | list[str], subscription_state: str) -> BrazeResponse:
         """ Changes the subscription status of an email address or multiple email addresses
         to the specified subscription state through the Braze API.
 
@@ -226,7 +225,7 @@ class Email(ClientCore):
 
         return self.api_post('email/status', data)
 
-    def remove_hard_bounce(self, email: Union[str, List[str]]) -> BrazeResponse:
+    def remove_hard_bounce(self, email: str | list[str]) -> BrazeResponse:
         """ Removes email addresses from the hard bounce suppression list in the Braze account.
 
         This is used to re-enable communications with email addresses that were previously
@@ -243,7 +242,7 @@ class Email(ClientCore):
 
         return self.api_post('email/bounce/remove', data)
 
-    def remove_spam(self, email: Union[str, List[str]]) -> BrazeResponse:
+    def remove_spam(self, email: str | list[str]) -> BrazeResponse:
         """ Removes the specified email(s) from the spam suppression list.
 
         The `remove_spam` function allows users to take email addresses or a list of
@@ -263,7 +262,7 @@ class Email(ClientCore):
 
         return self.api_post('email/spam/remove', data)
 
-    def blocklist_email(self, email: Union[str, List[str]]) -> BrazeResponse:
+    def blocklist_email(self, email: str | list[str]) -> BrazeResponse:
         """ Blocks one or multiple email addresses by adding them to the blocklist.
 
         This function sends a request to blocklist the provided email address(es).
@@ -285,7 +284,7 @@ class Email(ClientCore):
 
         return self.api_post('email/blocklist', data)
 
-    def blacklist_email(self, email: Union[str, List[str]]) -> BrazeResponse:
+    def blacklist_email(self, email: str | list[str]) -> BrazeResponse:
         """ Adds the given email or list of emails to the blacklist by sending a
         POST request to the 'email/blacklist' endpoint. This operation is used
         to prevent specified email(s) from receiving further communications.

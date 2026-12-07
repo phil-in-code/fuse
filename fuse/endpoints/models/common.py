@@ -4,7 +4,6 @@ Common models and metadata for supported endpoints.
 """
 
 from enum import Enum
-from typing import List
 
 
 class Prioritization(str, Enum):
@@ -41,7 +40,7 @@ class Prioritization(str, Enum):
         return str(self.value)
 
     @staticmethod
-    def supported() -> List[str]:
+    def supported() -> list[str]:
         """ Retrieves a list of all supported vendor names."""
 
         return [

@@ -13,4 +13,3 @@ class BrazeClientError(Exception):
     operations.
     """
 
-    pass

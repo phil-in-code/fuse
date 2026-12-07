@@ -7,6 +7,7 @@ Resources:
 https://www.braze.com/docs/api/endpoints/subscription_groups
 
 """
+from __future__ import annotations
 
 from fuse.core.client import ClientCore
 from fuse.core.handlers.response import BrazeResponse
@@ -16,14 +17,14 @@ from fuse.endpoints.models.common import RequestFields
 class SubscriptionGroups(ClientCore):
 
     def __init__(self, api_key, region, timeout):
-        super(SubscriptionGroups, self).__init__(api_key, region, timeout)
+        super().__init__(api_key, region, timeout)
 
     def status(
             self,
             subscription_group_id: str,
             external_id: str,
-            email: str = None,
-            phone: str = None,
+            email: str | None = None,
+            phone: str | None = None,
     ) -> BrazeResponse:
         """ Check the subscription status of a user in a specific subscription group.
 
@@ -65,10 +66,10 @@ class SubscriptionGroups(ClientCore):
     def list_groups(
             self,
             external_id: str,
-            email: str = None,
-            phone: str = None,
-            limit: int = None,
-            offset: int = None,
+            email: str | None = None,
+            phone: str | None = None,
+            limit: int | None = None,
+            offset: int | None = None,
     ) -> BrazeResponse:
         """ Lists groups associated with a user based on their external identifier, email,
         or phone number.

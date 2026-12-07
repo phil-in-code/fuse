@@ -2,21 +2,23 @@
 
 Base http client for building a request object for sending to the Braze REST-API service.
 """
+from __future__ import annotations
 
-import requests
 from typing import Any
 
+import requests
 from requests import Response
 
-from .errors import BrazeClientError
 from fuse.core.model import HTTP, MIME
+
+from .errors import BrazeClientError
 
 
 def _http_request(
         url: str,
         method: str,
         data: Any,
-        headers: dict = None,
+        headers: dict | None = None,
         timeout: int = 10,
 ) -> Response:
     """ Performs an HTTP request to the specified URL using the provided method, data,
@@ -59,8 +61,6 @@ def _http_request(
     if headers and isinstance(headers, dict):
         for k, v in headers.items():
             headers[k] = v
-    else:
-        headers = headers
 
     # Add customer Event-Agent header identifying the fuse client.
     headers.update({MIME.Header.user_agent: MIME.Header.UserAgent.fuse_client})
