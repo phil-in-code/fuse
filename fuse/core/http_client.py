@@ -59,12 +59,12 @@ def _http_request(
     conn_timeout = timeout
     read_timeout = conn_timeout * 2
 
-    if headers and isinstance(headers, dict):
-        for k, v in headers.items():
-            headers[k] = v
-
-    # Add customer Event-Agent header identifying the fuse client.
-    headers.update({MIME.Header.user_agent: MIME.Header.UserAgent.fuse_client})
+    # Copy into a new dict so `headers=None` works and the caller's dict is
+    # not mutated, then add the User-Agent header identifying the fuse client.
+    headers = {
+        **(headers or {}),
+        MIME.Header.user_agent: MIME.Header.UserAgent.fuse_client,
+    }
 
     try:
         res = requests.request(
