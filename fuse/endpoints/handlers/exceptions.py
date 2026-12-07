@@ -58,3 +58,21 @@ class UserRequestError(FuseError):
     """
     Exception raised when User based request-build encounters an error.
     """
+
+
+class CanvasExportError(CampaignExportError):
+    """
+    Exception raised when Canvas Export based request-build encounters an error.
+    """
+
+
+class OutOfBoundsError(FuseError, ValueError):
+    """
+    Exception raised when a value is outside its allowed range.
+    """
+
+
+class UnsupportedValueError(MissingFieldError, ValueError):
+    """
+    Exception raised when a field has a value that is not supported.
+    """

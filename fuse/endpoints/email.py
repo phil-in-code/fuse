@@ -98,7 +98,7 @@ class Email(ClientCore):
 
         if not any([email, start_date, end_date]):
             raise MissingIdentifierError(
-                "one of `start_date` or `end_date` required"
+                "one of `start_date`, `end_date` or `email` required"
             )
 
         if start_date:
@@ -183,7 +183,7 @@ class Email(ClientCore):
 
         if not any([email, start_date, end_date]):
             raise MissingIdentifierError(
-                "requires one of `start_date` or `end_date`"
+                "requires one of `start_date`, `end_date` or `email`"
             )
 
         if start_date:
