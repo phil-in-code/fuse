@@ -8,8 +8,10 @@ from __future__ import annotations
 import json
 from typing import Any
 
+import requests
+
 from fuse.core.handlers.response import BrazeResponse
-from fuse.core.http_client import _http_request
+from fuse.core.http_client import _http_request, create_session
 from fuse.core.model import API, HTTP, MIME, Options
 
 
@@ -39,11 +41,17 @@ class ClientCore:
         api_key: str,
         region: str = API.Region.default,
         timeout: int = 30,
+        session: requests.Session | None = None,
+        max_retries: int = 3,
         **kwargs,
     ):
         self.api_key = api_key
         self.region = region
         self.timeout = timeout
+        # One pooled session per client; retries rate-limited and failed requests.
+        self.session = (
+            session if session is not None else create_session(max_retries)
+        )
         self.options = kwargs  # Optional client settings defined when initializing a new Client object.
 
         # Identify if performance JSON serialization is enabled.
@@ -82,7 +90,9 @@ class ClientCore:
         url = f"{self.region}/{clean_endpoint}"
 
         return BrazeResponse(
-            _http_request(url, method, data, headers, self.timeout),
+            _http_request(
+                url, method, data, headers, self.timeout, self.session
+            ),
             **self.options,
         )
 

@@ -9,10 +9,51 @@ from typing import Any
 
 import requests
 from requests import Response
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 
 from fuse.core.model import HTTP, MIME
 
 from .errors import BrazeClientError
+
+#: Statuses retried for idempotent methods. POST is retried only on 429.
+RETRY_STATUSES = (429, 500, 502, 503, 504)
+
+
+class _BrazeRetry(Retry):
+    """Retry policy for Braze requests.
+
+    Idempotent methods (GET, PUT, DELETE, ...) are retried on 429 and 5xx.
+    POST is retried only on 429: Braze rejects a rate-limited request without
+    processing it, whereas a 5xx may follow a partial write (for example a
+    message that was already sent).
+    """
+
+    def is_retry(self, method, status_code, has_retry_after=False):
+        if status_code == 429 and self.total:
+            return True
+        return super().is_retry(method, status_code, has_retry_after)
+
+
+def create_session(max_retries: int = 3) -> requests.Session:
+    """Creates a session with connection pooling and Braze's retry policy.
+
+    :param max_retries: Maximum retries per request; 0 disables retries.
+    :return: A configured ``requests.Session``.
+    """
+
+    retry = _BrazeRetry(
+        total=max_retries,
+        backoff_factor=0.5,
+        status_forcelist=RETRY_STATUSES,
+        raise_on_status=False,
+    )
+    adapter = HTTPAdapter(max_retries=retry)
+
+    session = requests.Session()
+    session.mount("https://", adapter)
+    session.mount("http://", adapter)
+    return session
 
 
 def _http_request(
@@ -21,6 +62,7 @@ def _http_request(
     data: Any,
     headers: dict | None = None,
     timeout: int = 30,
+    session: requests.Session | None = None,
 ) -> Response:
     """Performs an HTTP request to the specified URL using the provided method, data,
     headers, and timeout settings.
@@ -47,6 +89,8 @@ def _http_request(
     :param timeout: Connection timeout in seconds; the read timeout will be set as
         double this value.
     :type timeout: int
+    :param session: Optional session to send the request with, for connection
+        pooling and retries. Defaults to a one-off request.
     :return: The HTTP response object resulting from the request.
     :rtype: Response
     :raises BrazeClientError: Custom error raised if the HTTP request encounters an
@@ -68,7 +112,7 @@ def _http_request(
     }
 
     try:
-        res = requests.request(
+        res = (session or requests).request(
             method,
             url,
             params=params,
