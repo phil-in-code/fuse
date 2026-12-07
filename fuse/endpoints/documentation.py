@@ -1,11 +1,11 @@
-""" Endpoints: Documentation
+"""Endpoints: Documentation
 
 Printable documentation for all the endpoints available via the Fuse SDK.
 """
 
 
 class Documentation:
-    """ Documentation class provides static methods for displaying organized and detailed information
+    """Documentation class provides static methods for displaying organized and detailed information
     about various API endpoints of Braze, grouped by categories such as Email, Export Campaigns,
     Export Canvas, Export Custom Events, Export KPIs, and Export Purchases.
 
@@ -14,9 +14,9 @@ class Documentation:
 
     @staticmethod
     def email() -> None:
-        """ The email function displays information about Email endpoints."""
+        """The email function displays information about Email endpoints."""
 
-        docs = '''
+        docs = """
         ----------------------------------------------------------------------------------------------------
         EMAIL
         ----------------------------------------------------------------------------------------------------
@@ -66,15 +66,15 @@ class Documentation:
             - url: https://www.braze.com/docs/api/endpoints/email/post_blacklist/
             
         ----------------------------------------------------------------------------------------------------
-        '''
+        """
 
         return print(docs)
 
     @staticmethod
     def export_campaigns() -> None:
-        """ The export_campaigns function displays information about Export-Campaigns endpoints."""
+        """The export_campaigns function displays information about Export-Campaigns endpoints."""
 
-        docs = '''
+        docs = """
         ----------------------------------------------------------------------------------------------------
         EXPORT: CAMPAIGNS
         ----------------------------------------------------------------------------------------------------
@@ -100,15 +100,15 @@ class Documentation:
             - url: https://www.braze.com/docs/api/endpoints/export/campaigns/get_send_analytics/
             
         ----------------------------------------------------------------------------------------------------
-        '''
+        """
 
         return print(docs)
 
     @staticmethod
     def export_canvas() -> None:
-        """ The export_canvas function displays information about Export-Canvas endpoints."""
+        """The export_canvas function displays information about Export-Canvas endpoints."""
 
-        docs = '''
+        docs = """
         ----------------------------------------------------------------------------------------------------
         EXPORT: CANVAS
         ----------------------------------------------------------------------------------------------------
@@ -135,15 +135,15 @@ class Documentation:
             - url: https://www.braze.com/docs/api/endpoints/export/canvas/get_canvases/
             
         ----------------------------------------------------------------------------------------------------
-        '''
+        """
 
         return print(docs)
 
     @staticmethod
     def export_custom_events() -> None:
-        """ The export_custom_events function displays information about Export-Custom Events endpoints."""
+        """The export_custom_events function displays information about Export-Custom Events endpoints."""
 
-        docs = '''
+        docs = """
         ----------------------------------------------------------------------------------------------------
         EXPORT: CUSTOM EVENTS
         ----------------------------------------------------------------------------------------------------
@@ -161,15 +161,15 @@ class Documentation:
             - url: https://www.braze.com/docs/api/endpoints/export/custom_events/get_custom_events_analytics/
             
         ----------------------------------------------------------------------------------------------------
-        '''
+        """
 
         return print(docs)
 
     @staticmethod
     def export_kpis() -> None:
-        """ The export_kpis function displays information about Export-KPIs endpoints."""
+        """The export_kpis function displays information about Export-KPIs endpoints."""
 
-        docs = '''
+        docs = """
         ----------------------------------------------------------------------------------------------------
         EXPORT: KPIs
         ----------------------------------------------------------------------------------------------------
@@ -195,15 +195,15 @@ class Documentation:
             - url: https://www.braze.com/docs/api/endpoints/export/kpi/get_kpi_uninstalls_date/
             
         ----------------------------------------------------------------------------------------------------
-        '''
+        """
 
         return print(docs)
 
     @staticmethod
     def export_purchases() -> None:
-        """ The export_purchases function displays information about Export-Purchases endpoints."""
+        """The export_purchases function displays information about Export-Purchases endpoints."""
 
-        docs = '''
+        docs = """
         ----------------------------------------------------------------------------------------------------
         EXPORT: PURCHASES
         ----------------------------------------------------------------------------------------------------
@@ -223,15 +223,15 @@ class Documentation:
             - url: https://www.braze.com/docs/api/endpoints/export/purchases/get_number_of_purchases/#rate-limit
             
         ----------------------------------------------------------------------------------------------------
-        '''
+        """
 
         return print(docs)
 
     @staticmethod
     def export_segments() -> None:
-        """ The export_segments function displays information about Export-Segments endpoints."""
+        """The export_segments function displays information about Export-Segments endpoints."""
 
-        docs = '''
+        docs = """
         ----------------------------------------------------------------------------------------------------
         EXPORT: SEGMENTS
         ----------------------------------------------------------------------------------------------------
@@ -253,15 +253,15 @@ class Documentation:
             - url: https://www.braze.com/docs/api/endpoints/export/segments/get_segment_details/
             
         ----------------------------------------------------------------------------------------------------
-        '''
+        """
 
         return print(docs)
 
     @staticmethod
     def export_sessions() -> None:
-        """ The export_sessions function displays information about Export-Sessions endpoints."""
+        """The export_sessions function displays information about Export-Sessions endpoints."""
 
-        docs = '''
+        docs = """
         ----------------------------------------------------------------------------------------------------
         EXPORT: SESSIONS
         ----------------------------------------------------------------------------------------------------
@@ -274,15 +274,15 @@ class Documentation:
             - url: https://www.braze.com/docs/api/endpoints/export/sessions/get_sessions_analytics/
         
         ----------------------------------------------------------------------------------------------------
-        '''
+        """
 
         return print(docs)
 
     @staticmethod
     def export_users() -> None:
-        """ The export_users function displays information about Export-Users endpoints."""
+        """The export_users function displays information about Export-Users endpoints."""
 
-        docs = '''
+        docs = """
         ----------------------------------------------------------------------------------------------------
         EXPORT: USERS
         ----------------------------------------------------------------------------------------------------
@@ -302,15 +302,15 @@ class Documentation:
             - url: https://www.braze.com/docs/api/endpoints/export/user_data/post_users_global_control_group/
             
         ----------------------------------------------------------------------------------------------------
-        '''
+        """
 
         return print(docs)
 
     @staticmethod
     def messages_schedule() -> None:
-        """ The messages_schedule function displays information about Message-Schedule endpoints."""
+        """The messages_schedule function displays information about Message-Schedule endpoints."""
 
-        docs = '''
+        docs = """
         ----------------------------------------------------------------------------------------------------
         MESSAGES: SCHEDULE
         ----------------------------------------------------------------------------------------------------
@@ -323,15 +323,15 @@ class Documentation:
             - url: https://www.braze.com/docs/api/endpoints/messaging/schedule_messages/get_messages_scheduled/
             
         ----------------------------------------------------------------------------------------------------
-        '''
+        """
 
         return print(docs)
 
     @staticmethod
     def messages_send() -> None:
-        """ The messages_send function displays information about Message-Send endpoints."""
+        """The messages_send function displays information about Message-Send endpoints."""
 
-        docs = '''
+        docs = """
         ----------------------------------------------------------------------------------------------------
         MESSAGES: SEND
         ----------------------------------------------------------------------------------------------------
@@ -344,15 +344,15 @@ class Documentation:
             - url: https://www.braze.com/docs/api/endpoints/messaging/send_messages/post_create_send_ids/
         
         ----------------------------------------------------------------------------------------------------
-        '''
+        """
 
         return print(docs)
 
     @staticmethod
     def subscription_groups() -> None:
-        """ The subscription_groups function displays information about Subscription Groups endpoints."""
+        """The subscription_groups function displays information about Subscription Groups endpoints."""
 
-        docs = '''
+        docs = """
         ----------------------------------------------------------------------------------------------------
         SUBSCRIPTION GROUPS
         ----------------------------------------------------------------------------------------------------
@@ -368,15 +368,15 @@ class Documentation:
             - url: https://www.braze.com/docs/api/endpoints/subscription_groups/get_list_user_subscription_groups/
             
         ----------------------------------------------------------------------------------------------------
-        '''
+        """
 
         return print(docs)
 
     @staticmethod
     def templates() -> None:
-        """ The templates function displays information about Templates endpoints."""
+        """The templates function displays information about Templates endpoints."""
 
-        docs = '''
+        docs = """
         ----------------------------------------------------------------------------------------------------
         TEMPLATES
         ----------------------------------------------------------------------------------------------------
@@ -392,15 +392,15 @@ class Documentation:
             - url: https://www.braze.com/docs/api/endpoints/templates/email_templates/get_see_email_template_information/
             
         ----------------------------------------------------------------------------------------------------
-        '''
+        """
 
         return print(docs)
 
     @staticmethod
     def user_data() -> None:
-        """ The user_data function displays information about User Data endpoints."""
+        """The user_data function displays information about User Data endpoints."""
 
-        docs = '''
+        docs = """
         ----------------------------------------------------------------------------------------------------
         USER DATA
         ----------------------------------------------------------------------------------------------------
@@ -425,6 +425,6 @@ class Documentation:
             - url: https://www.braze.com/docs/api/endpoints/user_data/post_user_track/#creating-an-alias-only-user-profile
         
         ----------------------------------------------------------------------------------------------------
-        '''
+        """
 
         return print(docs)

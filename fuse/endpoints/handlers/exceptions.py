@@ -1,4 +1,4 @@
-""" Custom Exceptions.
+"""Custom Exceptions.
 
 Provides wrapper classes for endpoint related exceptions.
 """
@@ -10,12 +10,10 @@ class CampaignExportError(Exception):
     """
 
 
-
 class SegmentExportError(Exception):
     """
     Exception raised when Segment Export based request-build encounters an error
     """
-
 
 
 class UserExportError(Exception):
@@ -24,12 +22,10 @@ class UserExportError(Exception):
     """
 
 
-
 class EmailRequestError(Exception):
     """
     Exception raised when Email based request-build encounters an error.
     """
-
 
 
 class MessageRequestError(Exception):
@@ -38,12 +34,10 @@ class MessageRequestError(Exception):
     """
 
 
-
 class MissingFieldError(Exception):
     """
     Exception raised when an expected field is missing from the request.
     """
-
 
 
 class MissingIdentifierError(Exception):
@@ -52,16 +46,13 @@ class MissingIdentifierError(Exception):
     """
 
 
-
 class TemplateRequestError(Exception):
     """
     Exception raised when Template based request-build encounters an error.
     """
 
 
-
 class UserRequestError(Exception):
     """
     Exception raised when User based request-build encounters an error.
     """
-

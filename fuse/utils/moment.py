@@ -1,4 +1,4 @@
-""" Utilities: date and time.
+"""Utilities: date and time.
 
 Utils for working with date and time values.
 """
@@ -7,7 +7,7 @@ from datetime import datetime, timedelta, timezone
 
 
 def iso8601_timestamp() -> str:
-    """ Generates an ISO 8601 formatted timestamp.
+    """Generates an ISO 8601 formatted timestamp.
 
     This function generates the current datetime in ISO 8601 format, including
     timezone information. The microseconds part is excluded to ensure compatibility
@@ -21,8 +21,8 @@ def iso8601_timestamp() -> str:
     return datetime.now().astimezone().replace(microsecond=0).isoformat()
 
 
-def iso8601_date(date: str, fmt='%Y%m%d') -> str:
-    """ Converts a date string from a specified format to its ISO 8601 string
+def iso8601_date(date: str, fmt="%Y%m%d") -> str:
+    """Converts a date string from a specified format to its ISO 8601 string
     representation.
 
     This function takes a date string and parses it using the provided format. The
@@ -39,8 +39,8 @@ def iso8601_date(date: str, fmt='%Y%m%d') -> str:
     return dt.isoformat()
 
 
-def iso8601_date_days_ago(date: str, fmt='%Y%m%d') -> str:
-    """ Converts a date string of a given format to an ISO 8601 formatted date string
+def iso8601_date_days_ago(date: str, fmt="%Y%m%d") -> str:
+    """Converts a date string of a given format to an ISO 8601 formatted date string
     representing the date one day prior.
 
     This function takes a string representation of a date and a specified format
@@ -60,7 +60,7 @@ def iso8601_date_days_ago(date: str, fmt='%Y%m%d') -> str:
 
 
 def iso8601_timestamp_days_ago(days_ago: int) -> str:
-    """ Generate an ISO 8601 formatted timestamp for a specified number of days ago.
+    """Generate an ISO 8601 formatted timestamp for a specified number of days ago.
 
     This function calculates the date and time a certain number of days
     in the past from the current moment and returns it as a string in
@@ -75,11 +75,16 @@ def iso8601_timestamp_days_ago(days_ago: int) -> str:
     :rtype: str
     """
 
-    return (datetime.now(timezone.utc) - timedelta(days=days_ago)).astimezone().replace(microsecond=0).isoformat()
+    return (
+        (datetime.now(timezone.utc) - timedelta(days=days_ago))
+        .astimezone()
+        .replace(microsecond=0)
+        .isoformat()
+    )
 
 
 def iso8601_timestamp_from_epoch(dt: int) -> str:
-    """ Converts a Unix epoch time to an ISO 8601 formatted timestamp.
+    """Converts a Unix epoch time to an ISO 8601 formatted timestamp.
 
     This function takes a Unix epoch time (expressed as the number of seconds since
     January 1, 1970) and converts it to a string representation in ISO 8601 format.
@@ -91,4 +96,9 @@ def iso8601_timestamp_from_epoch(dt: int) -> str:
     :rtype: str
     """
 
-    return datetime.fromtimestamp(int(dt)).astimezone().replace(microsecond=0).isoformat()
+    return (
+        datetime.fromtimestamp(int(dt))
+        .astimezone()
+        .replace(microsecond=0)
+        .isoformat()
+    )

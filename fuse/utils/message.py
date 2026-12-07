@@ -1,7 +1,8 @@
-""" Utilities: Messages
+"""Utilities: Messages
 
 Helper functions for working with the Braze Message API.
 """
+
 from __future__ import annotations
 
 from fuse.endpoints.handlers.exceptions import MissingIdentifierError
@@ -9,17 +10,17 @@ from fuse.endpoints.models.common import Prioritization, RequestFields
 
 
 def recipient(
-        external_id: str | None = None,
-        email: str | None = None,
-        alias_name: str | None = None,
-        alias_label: str | None = None,
-        prioritization: list[Prioritization] | None = None,
-        trigger_properties: dict | None = None,
-        canvas_entry_properties: dict | None = None,
-        send_to_existing_only: bool = True,
-        attributes: dict | None = None,
+    external_id: str | None = None,
+    email: str | None = None,
+    alias_name: str | None = None,
+    alias_label: str | None = None,
+    prioritization: list[Prioritization] | None = None,
+    trigger_properties: dict | None = None,
+    canvas_entry_properties: dict | None = None,
+    send_to_existing_only: bool = True,
+    attributes: dict | None = None,
 ) -> dict:
-    """ Constructs a dictionary representing recipient data for a notification system
+    """Constructs a dictionary representing recipient data for a notification system
     based on provided identifiers and attributes.
 
     A set of parameters can be used to identify the recipient, such as external ID,
@@ -59,14 +60,18 @@ def recipient(
     _attributes = {}
 
     if not any([external_id, email]):
-        raise MissingIdentifierError("requires one of `external_user_id` or `email`")
+        raise MissingIdentifierError(
+            "requires one of `external_user_id` or `email`"
+        )
 
     if attributes:
         _attributes.update(attributes)
 
     if external_id:
         data.update({RequestFields.Message.external_user_id: external_id})
-        _attributes.update({RequestFields.Message.external_user_id: external_id})
+        _attributes.update(
+            {RequestFields.Message.external_user_id: external_id}
+        )
 
     if email:
         if not external_id:
@@ -89,16 +94,28 @@ def recipient(
             }
         )
     else:
-        if (alias_name and not alias_label) or (alias_label and not alias_name):
-            raise MissingIdentifierError("requires one of `alias_name` or `alias_label`")
+        if (alias_name and not alias_label) or (
+            alias_label and not alias_name
+        ):
+            raise MissingIdentifierError(
+                "requires one of `alias_name` or `alias_label`"
+            )
 
     if trigger_properties:
-        data.update({RequestFields.Message.trigger_properties: trigger_properties})
+        data.update(
+            {RequestFields.Message.trigger_properties: trigger_properties}
+        )
 
     if canvas_entry_properties:
-        data.update({RequestFields.Canvas.canvas_entry_properties: canvas_entry_properties})
+        data.update(
+            {
+                RequestFields.Canvas.canvas_entry_properties: canvas_entry_properties
+            }
+        )
 
-    data.update({RequestFields.Message.send_to_existing_only: send_to_existing_only})
+    data.update(
+        {RequestFields.Message.send_to_existing_only: send_to_existing_only}
+    )
 
     # Add collected attributes fields to recipients object.
     data.update({RequestFields.User.attributes: attributes})

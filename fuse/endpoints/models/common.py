@@ -1,4 +1,4 @@
-""" Models: Common.
+"""Models: Common.
 
 Common models and metadata for supported endpoints.
 """
@@ -7,7 +7,7 @@ from enum import Enum
 
 
 class Prioritization(str, Enum):
-    """ Enumeration for prioritization types.
+    """Enumeration for prioritization types.
 
     The Prioritization class is an enumeration that defines different types
     of prioritization strategies. It serves as a mechanism for classifying
@@ -29,11 +29,10 @@ class Prioritization(str, Enum):
     :type least_recently_updated: str
     """
 
-    identified = 'identified'
-    unidentified = 'unidentified'
-    most_recently_updated = 'most_recently_updated'
-    least_recently_updated = 'least_recently_updated'
-
+    identified = "identified"
+    unidentified = "unidentified"
+    most_recently_updated = "most_recently_updated"
+    least_recently_updated = "least_recently_updated"
 
     # Utilise str magic-method for custom string representation.
     def __str__(self):
@@ -41,7 +40,7 @@ class Prioritization(str, Enum):
 
     @staticmethod
     def supported() -> list[str]:
-        """ Retrieves a list of all supported vendor names."""
+        """Retrieves a list of all supported vendor names."""
 
         return [
             Prioritization.identified.value,
@@ -52,7 +51,7 @@ class Prioritization(str, Enum):
 
 
 class RequestFields:
-    """ Represents the fields used across various request categories.
+    """Represents the fields used across various request categories.
 
     This class serves as a container defining various static fields
     for multiple categories like App, Canvas, Filters, and others. These fields
@@ -60,109 +59,109 @@ class RequestFields:
     """
 
     class App:
-        """ App fields."""
+        """App fields."""
 
-        app_id = 'app_id'
+        app_id = "app_id"
 
     class Canvas:
-        """ Canvas fields."""
+        """Canvas fields."""
 
-        canvas_entry_properties = 'canvas_entry_properties'
-        canvas_id = 'canvas_id'
-        include_variant_breakdown = 'include_variant_breakdown'
-        include_step_breakdown = 'include_step_breakdown'
-        include_deleted_step_data = 'include_deleted_step_data'
+        canvas_entry_properties = "canvas_entry_properties"
+        canvas_id = "canvas_id"
+        include_variant_breakdown = "include_variant_breakdown"
+        include_step_breakdown = "include_step_breakdown"
+        include_deleted_step_data = "include_deleted_step_data"
 
     class Filter:
-        """ Filter fields."""
+        """Filter fields."""
 
-        end_date = 'end_date'
-        limit = 'limit'
-        offset = 'offset'
-        page = 'page'
-        sort_direction = 'sort_direction'
-        start_date = 'start_date'
+        end_date = "end_date"
+        limit = "limit"
+        offset = "offset"
+        page = "page"
+        sort_direction = "sort_direction"
+        start_date = "start_date"
 
     class CustomEvent:
-        """ Custom Event fields."""
+        """Custom Event fields."""
 
-        event = 'event'
+        event = "event"
 
     class Email:
-        """ Email fields."""
+        """Email fields."""
 
-        bounce_type = 'bounce_type'
-        subscription_state = 'subscription_state'
+        bounce_type = "bounce_type"
+        subscription_state = "subscription_state"
 
     class Export:
-        """ Export fields."""
+        """Export fields."""
 
-        callback_endpoint = 'callback_endpoint'
-        custom_attributes_to_export = 'custom_attributes_to_export'
-        ending_at = 'ending_at'
-        fields_to_export = 'fields_to_export'
-        include_archived = 'include_archived'
-        last_edit_time = 'last_edit.time[gt]'
-        length = 'length'
-        output_format = 'output_format'
-        unit = 'unit'
+        callback_endpoint = "callback_endpoint"
+        custom_attributes_to_export = "custom_attributes_to_export"
+        ending_at = "ending_at"
+        fields_to_export = "fields_to_export"
+        include_archived = "include_archived"
+        last_edit_time = "last_edit.time[gt]"
+        length = "length"
+        output_format = "output_format"
+        unit = "unit"
 
     class Message:
-        """ Message fields."""
+        """Message fields."""
 
-        attachment = 'attachment'
-        audience = 'audience'
-        broadcast = 'broadcast'
-        campaign_id = 'campaign_id'
-        end_time = 'end_time'
-        external_user_id = 'external_user_id'
-        recipients = 'recipients'
-        send_id = 'send_id'
-        send_to_existing_only = 'send_to_existing_only'
-        trigger_properties = 'trigger_properties'
+        attachment = "attachment"
+        audience = "audience"
+        broadcast = "broadcast"
+        campaign_id = "campaign_id"
+        end_time = "end_time"
+        external_user_id = "external_user_id"
+        recipients = "recipients"
+        send_id = "send_id"
+        send_to_existing_only = "send_to_existing_only"
+        trigger_properties = "trigger_properties"
 
     class Purchase:
-        """ Purchase fields."""
+        """Purchase fields."""
 
-        product = 'product'
+        product = "product"
 
     class Segment:
-        """ Segment fields."""
+        """Segment fields."""
 
-        segment_id = 'segment_id'
+        segment_id = "segment_id"
 
     class SubscriptionGroup:
-        """ Subscription Group fields."""
+        """Subscription Group fields."""
 
-        subscription_group_id = 'subscription_group_id'
+        subscription_group_id = "subscription_group_id"
 
     class Template:
-        """ Template fields."""
+        """Template fields."""
 
-        email_template_id = 'email_template_id'
-        modified_after = 'modified_after'
-        modified_before = 'modified_before'
+        email_template_id = "email_template_id"
+        modified_after = "modified_after"
+        modified_before = "modified_before"
 
     class User:
-        """ User fields."""
+        """User fields."""
 
-        alias_name = 'alias_name'
-        alias_label = 'alias_label'
-        attributes = 'attributes'
-        braze_id = 'braze_id'
-        device_id = 'device_id'
-        email = 'email'
-        email_address = 'email_address'
-        events = 'events'
-        external_id = 'external_id'
-        external_ids = 'external_ids'
-        phone = 'phone'
-        purchases = 'purchases'
-        subscription_groups = 'subscription_groups'
-        user_alias = 'user_alias'
-        user_aliases = 'user_aliases'
+        alias_name = "alias_name"
+        alias_label = "alias_label"
+        attributes = "attributes"
+        braze_id = "braze_id"
+        device_id = "device_id"
+        email = "email"
+        email_address = "email_address"
+        events = "events"
+        external_id = "external_id"
+        external_ids = "external_ids"
+        phone = "phone"
+        purchases = "purchases"
+        subscription_groups = "subscription_groups"
+        user_alias = "user_alias"
+        user_aliases = "user_aliases"
 
     class UserData:
-        """ Track fields."""
+        """Track fields."""
 
-        prioritization = 'prioritization'
+        prioritization = "prioritization"

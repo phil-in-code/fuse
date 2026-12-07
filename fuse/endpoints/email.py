@@ -1,4 +1,4 @@
-""" Email Lists & Addresses.
+"""Email Lists & Addresses.
 
 The set of endpoints supports the management of a user’s email subscription status,
 supporting bidirectional sync between Braze and other email systems or your own database.
@@ -7,6 +7,7 @@ Resources:
 https://www.braze.com/docs/api/endpoints/email
 
 """
+
 from __future__ import annotations
 
 from fuse.core.client import ClientCore
@@ -17,7 +18,7 @@ from fuse.endpoints.models.common import RequestFields
 
 
 class Email(ClientCore):
-    """ Represents the Email endpoints which provide various email management functionalities.
+    """Represents the Email endpoints which provide various email management functionalities.
 
     The Email service interacts with an external platform (Braze) to manage email-related
     features such as handling subscription states, listing hard bounces, unsubscribes,
@@ -35,8 +36,10 @@ class Email(ClientCore):
     def __init__(self, api_key, region, timeout):
         super().__init__(api_key, region, timeout)
 
-    def delete_subscription_state(self, email: str | None = None, phone: str | None = None) -> BrazeResponse:
-        """ Deletes the subscription state for a user based on the provided identifier.
+    def delete_subscription_state(
+        self, email: str | None = None, phone: str | None = None
+    ) -> BrazeResponse:
+        """Deletes the subscription state for a user based on the provided identifier.
 
         This method removes the subscription state of a user identified by either their email or phone number.
         At least one identifier must be provided. If both identifiers are given, subscription
@@ -66,17 +69,17 @@ class Email(ClientCore):
         if phone:
             data.update({RequestFields.User.phone: phone})
 
-        return self.api_delete('users/subscription', data)
+        return self.api_delete("users/subscription", data)
 
     def list_hard_bounces(
-            self,
-            start_date: str | None = None,
-            end_date: str | None = None,
-            limit: int = 100,
-            offset: int | None = None,
-            email: str | None = None,
+        self,
+        start_date: str | None = None,
+        end_date: str | None = None,
+        limit: int = 100,
+        offset: int | None = None,
+        email: str | None = None,
     ) -> BrazeResponse:
-        """ Retrieves a list of hard bounce events for emails. A hard bounce occurs when an
+        """Retrieves a list of hard bounce events for emails. A hard bounce occurs when an
         email cannot be delivered permanently due to issues such as an invalid email
         address.
 
@@ -97,7 +100,9 @@ class Email(ClientCore):
         data = {}
 
         if not any([email, start_date, end_date]):
-            raise MissingIdentifierError("one of `start_date` or `end_date` required")
+            raise MissingIdentifierError(
+                "one of `start_date` or `end_date` required"
+            )
 
         if start_date:
             data.update({RequestFields.Filter.start_date: start_date})
@@ -115,10 +120,12 @@ class Email(ClientCore):
         if email:
             data.update({RequestFields.User.email: email})
 
-        return self.api_get('email/hard_bounces', data)
+        return self.api_get("email/hard_bounces", data)
 
-    def list_subscription_state(self, email: str | None = None, phone: str | None = None) -> BrazeResponse:
-        """ Retrieves the subscription state of a user identified by their email or phone number.
+    def list_subscription_state(
+        self, email: str | None = None, phone: str | None = None
+    ) -> BrazeResponse:
+        """Retrieves the subscription state of a user identified by their email or phone number.
 
         This function interacts with the Braze API to fetch the user's subscription state.
         Either the `email` or `phone` argument must be provided to identify the user.
@@ -146,18 +153,18 @@ class Email(ClientCore):
         if phone:
             data.update({RequestFields.User.phone: phone})
 
-        return self.api_get('users/subscription', data)
+        return self.api_get("users/subscription", data)
 
     def list_unsubscribed(
-            self,
-            start_date: str | None = None,
-            end_date: str | None = None,
-            limit: int = 100,
-            offset: int | None = None,
-            sort: str | None = None,
-            email: str | None = None,
+        self,
+        start_date: str | None = None,
+        end_date: str | None = None,
+        limit: int = 100,
+        offset: int | None = None,
+        sort: str | None = None,
+        email: str | None = None,
     ) -> BrazeResponse:
-        """ Fetches a list of unsubscribed emails based on the given filters.
+        """Fetches a list of unsubscribed emails based on the given filters.
 
         This method allows retrieving unsubscribed email addresses using optional
         query parameters such as date range, search limits, offsets, sorting, and specific email addresses.
@@ -178,7 +185,9 @@ class Email(ClientCore):
         data = {}
 
         if not any([email, start_date, end_date]):
-            raise MissingIdentifierError("requires one of `start_date` or `end_date`")
+            raise MissingIdentifierError(
+                "requires one of `start_date` or `end_date`"
+            )
 
         if start_date:
             data.update({RequestFields.Filter.start_date: start_date})
@@ -199,10 +208,12 @@ class Email(ClientCore):
         if email:
             data.update({RequestFields.User.email: email})
 
-        return self.api_get('email/unsubscribes', data)
+        return self.api_get("email/unsubscribes", data)
 
-    def change_subscription_status(self, email: str | list[str], subscription_state: str) -> BrazeResponse:
-        """ Changes the subscription status of an email address or multiple email addresses
+    def change_subscription_status(
+        self, email: str | list[str], subscription_state: str
+    ) -> BrazeResponse:
+        """Changes the subscription status of an email address or multiple email addresses
         to the specified subscription state through the Braze API.
 
         This method sends a POST request to update the subscription status.
@@ -221,12 +232,15 @@ class Email(ClientCore):
         :rtype: BrazeResponse
         """
 
-        data = {RequestFields.User.email: email, RequestFields.Email.subscription_state: subscription_state}
+        data = {
+            RequestFields.User.email: email,
+            RequestFields.Email.subscription_state: subscription_state,
+        }
 
-        return self.api_post('email/status', data)
+        return self.api_post("email/status", data)
 
     def remove_hard_bounce(self, email: str | list[str]) -> BrazeResponse:
-        """ Removes email addresses from the hard bounce suppression list in the Braze account.
+        """Removes email addresses from the hard bounce suppression list in the Braze account.
 
         This is used to re-enable communications with email addresses that were previously
         suppressed due to hard bounce events.
@@ -240,10 +254,10 @@ class Email(ClientCore):
 
         data = {RequestFields.User.email: email}
 
-        return self.api_post('email/bounce/remove', data)
+        return self.api_post("email/bounce/remove", data)
 
     def remove_spam(self, email: str | list[str]) -> BrazeResponse:
-        """ Removes the specified email(s) from the spam suppression list.
+        """Removes the specified email(s) from the spam suppression list.
 
         The `remove_spam` function allows users to take email addresses or a list of
         email addresses and un-suppress them from the spam list within the Braze
@@ -260,10 +274,10 @@ class Email(ClientCore):
 
         data = {RequestFields.User.email: email}
 
-        return self.api_post('email/spam/remove', data)
+        return self.api_post("email/spam/remove", data)
 
     def blocklist_email(self, email: str | list[str]) -> BrazeResponse:
-        """ Blocks one or multiple email addresses by adding them to the blocklist.
+        """Blocks one or multiple email addresses by adding them to the blocklist.
 
         This function sends a request to blocklist the provided email address(es).
         The blocklisted emails will not be eligible to receive any further
@@ -282,10 +296,10 @@ class Email(ClientCore):
 
         data = {RequestFields.User.email: email}
 
-        return self.api_post('email/blocklist', data)
+        return self.api_post("email/blocklist", data)
 
     def blacklist_email(self, email: str | list[str]) -> BrazeResponse:
-        """ Adds the given email or list of emails to the blacklist by sending a
+        """Adds the given email or list of emails to the blacklist by sending a
         POST request to the 'email/blacklist' endpoint. This operation is used
         to prevent specified email(s) from receiving further communications.
 
@@ -300,4 +314,4 @@ class Email(ClientCore):
 
         data = {RequestFields.User.email: email}
 
-        return self.api_post('email/blacklist', data)
+        return self.api_post("email/blacklist", data)

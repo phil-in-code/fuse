@@ -1,4 +1,4 @@
-""" User Data Endpoints.
+"""User Data Endpoints.
 
 The Braze User Data Endpoints allow you to track information on your users by logging data about your users
 that comes from outside your mobile app. You can also use this API to delete users for testing or other purposes.
@@ -7,6 +7,7 @@ Resources:
 https://www.braze.com/docs/api/endpoints/user_data
 
 """
+
 from __future__ import annotations
 
 from fuse.core.client import ClientCore
@@ -20,7 +21,7 @@ from fuse.endpoints.models.common import Prioritization, RequestFields
 
 
 class UserData(ClientCore):
-    """ Handles user data operations utilizing the Braze API.
+    """Handles user data operations utilizing the Braze API.
 
     This class extends the functionality of ClientCore to provide methods for managing user
     profiles, tracking user-related events and attributes, handling bulk updates, deleting profiles,
@@ -39,18 +40,18 @@ class UserData(ClientCore):
         super().__init__(api_key, region, timeout)
 
     def track(
-            self,
-            external_id: str | None = None,
-            email: str | None = None,
-            phone: str | None = None,
-            attributes: list[dict] | None = None,
-            events: list[dict] | None = None,
-            purchases: list[dict] | None = None,
-            subscription_groups: list[dict] | None = None,
-            merge_objects: bool = False,
-            update_existing_only: bool = False,
+        self,
+        external_id: str | None = None,
+        email: str | None = None,
+        phone: str | None = None,
+        attributes: list[dict] | None = None,
+        events: list[dict] | None = None,
+        purchases: list[dict] | None = None,
+        subscription_groups: list[dict] | None = None,
+        merge_objects: bool = False,
+        update_existing_only: bool = False,
     ) -> BrazeResponse:
-        """ Tracks attributes, events, purchases, and subscription groups for a specific user
+        """Tracks attributes, events, purchases, and subscription groups for a specific user
         identified by `external_id`, `email`, or `phone`.
 
         This method sends data to the Braze API to update or create user profiles,
@@ -74,7 +75,9 @@ class UserData(ClientCore):
         """
 
         if not any([external_id, email, phone]):
-            raise MissingIdentifierError("requires one of `external_id`, `email` or `phone`")
+            raise MissingIdentifierError(
+                "requires one of `external_id`, `email` or `phone`"
+            )
 
         # `data` is the root object containing attributes, events and purchases objects.
         data = {}
@@ -91,11 +94,11 @@ class UserData(ClientCore):
             default.update({RequestFields.User.phone: phone})
 
         if merge_objects:
-            default.update({'_merge_objects': True})
+            default.update({"_merge_objects": True})
 
         # If this value is omitted, Braze will create a new user profile if the `external_id` does not already exist.
         if update_existing_only:
-            default.update({'_update_existing_only': True})
+            default.update({"_update_existing_only": True})
 
         for _obj in [attributes, events, purchases]:
             if _obj:
@@ -105,31 +108,41 @@ class UserData(ClientCore):
                     )
 
                 if not isinstance(_obj, list):
-                    raise UserRequestError(
-                        f"{_obj} is not of an object-array"
-                    )
+                    raise UserRequestError(f"{_obj} is not of an object-array")
 
         if not attributes and subscription_groups:
-            raise UserRequestError("subscription groups requires parent object: attributes")
+            raise UserRequestError(
+                "subscription groups requires parent object: attributes"
+            )
 
         if attributes:
-            data.update({RequestFields.User.attributes: [{**default, **attributes[0]}]})
+            data.update(
+                {RequestFields.User.attributes: [{**default, **attributes[0]}]}
+            )
 
             if subscription_groups:
                 data[RequestFields.User.attributes][0].update(
-                    {RequestFields.User.subscription_groups: subscription_groups},
+                    {
+                        RequestFields.User.subscription_groups: subscription_groups
+                    },
                 )
 
         if events:
-            data.update({RequestFields.User.events: [{**default, **events[0]}]})
+            data.update(
+                {RequestFields.User.events: [{**default, **events[0]}]}
+            )
 
         if events:
-            data.update({RequestFields.User.purchases: [{**default, **purchases[0]}]})
+            data.update(
+                {RequestFields.User.purchases: [{**default, **purchases[0]}]}
+            )
 
-        return self.api_post('users/track', data)
+        return self.api_post("users/track", data)
 
-    def track_batch(self, attributes=None, events=None, purchases=None) -> BrazeResponse:
-        """ Tracks a batch of user-related data, such as attributes, events, and purchases,
+    def track_batch(
+        self, attributes=None, events=None, purchases=None
+    ) -> BrazeResponse:
+        """Tracks a batch of user-related data, such as attributes, events, and purchases,
         and sends it to the Braze API.
 
         Each type of data can contain up to a maximum of 75 objects per request. The tracked data
@@ -152,23 +165,29 @@ class UserData(ClientCore):
 
         if attributes:
             if len(attributes) > 75:
-                raise UserRequestError(f"max attribute objects: 75, requested: {len(attributes)}")
+                raise UserRequestError(
+                    f"max attribute objects: 75, requested: {len(attributes)}"
+                )
             data.update({RequestFields.User.attributes: attributes})
 
         if events:
             if len(events) > 75:
-                raise UserRequestError(f"max event objects: 75, requested: {len(events)}")
+                raise UserRequestError(
+                    f"max event objects: 75, requested: {len(events)}"
+                )
             data.update({RequestFields.User.events: events})
 
         if purchases:
             if len(purchases) > 75:
-                raise UserRequestError(f"max purchase objects: 75, requested: {len(purchases)}")
+                raise UserRequestError(
+                    f"max purchase objects: 75, requested: {len(purchases)}"
+                )
             data.update({RequestFields.User.purchases: purchases})
 
-        return self.api_post('users/track', data, headers)
+        return self.api_post("users/track", data, headers)
 
     def delete(self, external_ids: list[str]) -> BrazeResponse:
-        """ Deletes multiple profiles based on the list of external IDs provided.
+        """Deletes multiple profiles based on the list of external IDs provided.
 
         The method sends a POST request to delete the specified user profiles from the system.
         If the number of external IDs exceeds the limit of 50, a UserRequestError is raised.
@@ -185,19 +204,21 @@ class UserData(ClientCore):
         """
 
         if len(external_ids) > 50:
-            raise UserRequestError(f"max profiles for deletion: 50, requested: {len(external_ids)}")
+            raise UserRequestError(
+                f"max profiles for deletion: 50, requested: {len(external_ids)}"
+            )
 
         data = {RequestFields.User.external_ids: external_ids}
 
-        return self.api_post('users/delete', data)
+        return self.api_post("users/delete", data)
 
     def merge_email(
-            self,
-            email: str,
-            merge_prioritization: list[str] | None = None,
-            keep_prioritization: list[str] | None = None,
+        self,
+        email: str,
+        merge_prioritization: list[str] | None = None,
+        keep_prioritization: list[str] | None = None,
     ) -> BrazeResponse:
-        """ Merges user profiles in the system based on the provided email address.
+        """Merges user profiles in the system based on the provided email address.
 
         This function sends a request to merge user data, specifying which profiles to prioritize
         during the merge and handling cases of conflicting information.
@@ -218,26 +239,36 @@ class UserData(ClientCore):
         """
 
         data = {
-            'merge_updates': [
+            "merge_updates": [
                 {
-                    'identifier_to_merge': {
+                    "identifier_to_merge": {
                         RequestFields.User.email: email,
-                        RequestFields.UserData.prioritization: merge_prioritization if merge_prioritization
-                        else [Prioritization.unidentified.value, Prioritization.most_recently_updated.value]
+                        RequestFields.UserData.prioritization: merge_prioritization
+                        if merge_prioritization
+                        else [
+                            Prioritization.unidentified.value,
+                            Prioritization.most_recently_updated.value,
+                        ],
                     },
-                    'identifier_to_keep': {
+                    "identifier_to_keep": {
                         RequestFields.User.email: email,
-                        RequestFields.UserData.prioritization: keep_prioritization if keep_prioritization
-                        else [Prioritization.identified.value, Prioritization.most_recently_updated.value]
-                    }
+                        RequestFields.UserData.prioritization: keep_prioritization
+                        if keep_prioritization
+                        else [
+                            Prioritization.identified.value,
+                            Prioritization.most_recently_updated.value,
+                        ],
+                    },
                 }
             ]
         }
 
-        return self.api_post('users/merge', data)
+        return self.api_post("users/merge", data)
 
-    def track_email_alias(self, email: str, alias_name: str, alias_label: str) -> BrazeResponse:
-        """ Tracks an email and its associated alias details in the Braze platform
+    def track_email_alias(
+        self, email: str, alias_name: str, alias_label: str
+    ) -> BrazeResponse:
+        """Tracks an email and its associated alias details in the Braze platform
         by sending user attributes in a JSON format.
 
         This function constructs a payload containing user attributes such as the email, alias name, and alias label,
@@ -253,20 +284,22 @@ class UserData(ClientCore):
         data = {
             RequestFields.User.attributes: [
                 {
-                    '_update_existing_only': False,
+                    "_update_existing_only": False,
                     RequestFields.User.user_alias: {
                         RequestFields.User.alias_name: alias_name,
-                        RequestFields.User.alias_label: alias_label
+                        RequestFields.User.alias_label: alias_label,
                     },
-                    RequestFields.User.email: email
+                    RequestFields.User.email: email,
                 }
             ],
         }
 
-        return self.api_post('users/track', data)
+        return self.api_post("users/track", data)
 
-    def identify(self, external_id: str, alias_name: str, alias_label: str) -> BrazeResponse:
-        """ Identifies a user by linking an external ID with a user alias composed of a name and a label.
+    def identify(
+        self, external_id: str, alias_name: str, alias_label: str
+    ) -> BrazeResponse:
+        """Identifies a user by linking an external ID with a user alias composed of a name and a label.
 
         This method sends a request to the Braze API to merge or link the user profile
         based on the provided external ID and alias information.
@@ -278,16 +311,16 @@ class UserData(ClientCore):
         """
 
         data = {
-            'aliases_to_identify': [
+            "aliases_to_identify": [
                 {
                     RequestFields.User.external_id: external_id,
                     RequestFields.User.user_alias: {
                         RequestFields.User.alias_name: alias_name,
-                        RequestFields.User.alias_label: alias_label
-                    }
+                        RequestFields.User.alias_label: alias_label,
+                    },
                 }
             ],
-            'merge_behavior': 'merge'
+            "merge_behavior": "merge",
         }
 
-        return self.api_post('users/identify', data)
+        return self.api_post("users/identify", data)

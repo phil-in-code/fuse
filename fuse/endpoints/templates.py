@@ -1,4 +1,4 @@
-""" Templates Endpoints.
+"""Templates Endpoints.
 
 Using the Template endpoints, you can create and manage your templates for email and Content Blocks.
 
@@ -6,6 +6,7 @@ Resources:
 https://www.braze.com/docs/api/endpoints/templates
 
 """
+
 from __future__ import annotations
 
 from fuse.core.client import ClientCore
@@ -14,7 +15,7 @@ from fuse.endpoints.models.common import RequestFields
 
 
 class Templates(ClientCore):
-    """ Represents the Templates class that provides functionality to work with email templates.
+    """Represents the Templates class that provides functionality to work with email templates.
 
     The class enables actions such as retrieving lists of email templates and fetching
     detailed information about specific templates. The methods support filtering, pagination,
@@ -32,13 +33,13 @@ class Templates(ClientCore):
         super().__init__(api_key, region, timeout)
 
     def list(
-            self,
-            modified_after: str | None = None,
-            modified_before: str | None = None,
-            limit: str | None = None,
-            offset: str | None = None,
+        self,
+        modified_after: str | None = None,
+        modified_before: str | None = None,
+        limit: str | None = None,
+        offset: str | None = None,
     ) -> BrazeResponse:
-        """ Fetches a list of email templates based on the provided filters.
+        """Fetches a list of email templates based on the provided filters.
 
         This method allows the user to filter email templates based on modification time
         and supports pagination to limit or offset the items retrieved.
@@ -58,10 +59,14 @@ class Templates(ClientCore):
         data = {}
 
         if modified_after:
-            data.update({RequestFields.Template.modified_after: modified_after})
+            data.update(
+                {RequestFields.Template.modified_after: modified_after}
+            )
 
         if modified_after:
-            data.update({RequestFields.Template.modified_before: modified_before})
+            data.update(
+                {RequestFields.Template.modified_before: modified_before}
+            )
 
         if limit:
             data.update({RequestFields.Filter.limit: limit})
@@ -69,10 +74,10 @@ class Templates(ClientCore):
         if offset:
             data.update({RequestFields.Filter.offset: offset})
 
-        return self.api_get('templates/email/list', data)
+        return self.api_get("templates/email/list", data)
 
     def information(self, template_id: str | None = None) -> BrazeResponse:
-        """ Retrieve information about a specific email template using its template ID.
+        """Retrieve information about a specific email template using its template ID.
 
         This method sends a GET request to the endpoint `templates/email/info`
         with the specified `template_id` to fetch details about the email
@@ -91,4 +96,4 @@ class Templates(ClientCore):
 
         data = {RequestFields.Template.email_template_id: template_id}
 
-        return self.api_get('templates/email/info', data)
+        return self.api_get("templates/email/info", data)

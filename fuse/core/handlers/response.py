@@ -1,7 +1,8 @@
-""" Response Handlers.
+"""Response Handlers.
 
 Provides handler classes and methods for interacting with Braze API responses.
 """
+
 from __future__ import annotations
 
 import json
@@ -14,7 +15,7 @@ from fuse.core.model import Options
 
 
 class BrazeResponse:
-    """ Represents a Braze API response.
+    """Represents a Braze API response.
 
     The BrazeResponse class provides utilities for interpreting and processing
     responses returned from the Braze API. It allows you to easily access the
@@ -54,8 +55,8 @@ class BrazeResponse:
         except ValueError as e:
             self._json_error = str(e)
 
-    def is_ok(self, success_code_prefix: str = '2') -> bool:
-        """ Determines if the HTTP response is considered successful based on the provided success code prefix.
+    def is_ok(self, success_code_prefix: str = "2") -> bool:
+        """Determines if the HTTP response is considered successful based on the provided success code prefix.
 
         This method checks if the response contains valid JSON data and if the status code of the
         response starts with the specified success code prefix. By default, the method checks
@@ -67,10 +68,12 @@ class BrazeResponse:
         :rtype: bool
         """
 
-        return self._json and str(self.response.status_code).startswith(success_code_prefix)
+        return self._json and str(self.response.status_code).startswith(
+            success_code_prefix
+        )
 
     def body(self, as_json=True) -> Any | dict | bytes:
-        """ Returns the body content of the response, either in JSON format or as
+        """Returns the body content of the response, either in JSON format or as
         raw bytes, depending on the input parameter.
 
         :param as_json: Determines the format of the returned content. If set
@@ -89,7 +92,7 @@ class BrazeResponse:
             return self.response.content
 
     def raw_body(self) -> Response.content:
-        """ Retrieves the raw string content of the HTTP response.
+        """Retrieves the raw string content of the HTTP response.
 
         This method accesses the `content` attribute of the `Response` object
         contained within the class instance and returns its value. The returned
@@ -103,7 +106,7 @@ class BrazeResponse:
         return self.response.content
 
     def native_response(self) -> Response:
-        """ Returns the native HTTP response object.
+        """Returns the native HTTP response object.
 
         This method provides access to the raw HTTP response object that can be used
         for advanced operations or direct manipulation not provided by higher-level
@@ -116,7 +119,7 @@ class BrazeResponse:
         return self.response
 
     def status_code(self) -> int:
-        """ Provides the status code of the HTTP response.
+        """Provides the status code of the HTTP response.
 
         This method retrieves the HTTP status code from the response object
         associated with the current instance. The status code indicates the
@@ -130,7 +133,7 @@ class BrazeResponse:
         return self.response.status_code
 
     def return_headers(self) -> CaseInsensitiveDict[str]:
-        """ Returns the headers of the HTTP response as a case-insensitive dictionary.
+        """Returns the headers of the HTTP response as a case-insensitive dictionary.
 
         This method retrieves the headers from the HTTP response object, providing
         them in a case-insensitive manner. The returned object allows headers to be
@@ -144,7 +147,7 @@ class BrazeResponse:
         return self.response.headers
 
     def status(self) -> str:
-        """ Constructs a status string composed of the response's status code and reason.
+        """Constructs a status string composed of the response's status code and reason.
 
         This method retrieves the HTTP response status code and, if available, the
         reason phrase associated with the response. It then combines both into a
@@ -163,7 +166,7 @@ class BrazeResponse:
         return f"{self.response.status_code} {response_reason}"
 
     def error(self) -> bool | Any:
-        """ Determines the error state based on the response and returns an error object
+        """Determines the error state based on the response and returns an error object
         if applicable.
 
         If the response indicates success, returns False. Otherwise, constructs and returns
@@ -193,7 +196,7 @@ class BrazeResponse:
         return BrazeResponseError(code, message)
 
     def error_message(self) -> str:
-        """ Constructs and returns an error message string based on the JSON response.
+        """Constructs and returns an error message string based on the JSON response.
 
         The method checks for the presence of keys `error` and `message` in
         the JSON response data to extract an appropriate error message. If
@@ -205,21 +208,21 @@ class BrazeResponse:
         :rtype: str
         """
 
-        msg = ''
+        msg = ""
         # Braze returns multiple root key-names for errors.
-        if 'error' in self._json:
-            if self._json.get('error', False):
-                msg = self._json.get('error', '')
-        elif 'message' in self._json:
-            if self._json.get('message', False):
-                msg = self._json.get('message', '')
+        if "error" in self._json:
+            if self._json.get("error", False):
+                msg = self._json.get("error", "")
+        elif "message" in self._json:
+            if self._json.get("message", False):
+                msg = self._json.get("message", "")
         else:
             msg = "an error occurred but no details were provided"
 
         return str(msg)
 
-    def rate_limit(self, header: str = 'X-RateLimit-Limit') -> int | None:
-        """ Evaluates the rate limit value from a specific header in the HTTP response.
+    def rate_limit(self, header: str = "X-RateLimit-Limit") -> int | None:
+        """Evaluates the rate limit value from a specific header in the HTTP response.
 
         The method extracts a numeric rate limit value from the provided header and returns it as an integer.
         If the header is not present or does not contain a valid value, the method will return None.
@@ -235,8 +238,10 @@ class BrazeResponse:
 
         return int(val) if val else None
 
-    def rate_limit_remaining(self, header: str = 'X-RateLimit-Remaining') -> int | None:
-        """ Retrieve the remaining rate limit from the headers.
+    def rate_limit_remaining(
+        self, header: str = "X-RateLimit-Remaining"
+    ) -> int | None:
+        """Retrieve the remaining rate limit from the headers.
 
         This method extracts the rate limit information from the provided
         header key. If no value is found for the header or the header is
@@ -255,8 +260,10 @@ class BrazeResponse:
 
         return int(val) if val else None
 
-    def rate_limit_reset(self, header: str = 'X-RateLimit-Reset') -> int | None:
-        """ Extract and convert the rate limit reset value from the provided HTTP headers
+    def rate_limit_reset(
+        self, header: str = "X-RateLimit-Reset"
+    ) -> int | None:
+        """Extract and convert the rate limit reset value from the provided HTTP headers
         as a Unix timestamp (epoch time in seconds).
 
         This function attempts to retrieve the value of the specified header from the HTTP
@@ -275,7 +282,7 @@ class BrazeResponse:
         return int(val) if val else None
 
     def _field_from_headers(self, header: str) -> Any | None:
-        """ Extracts a specific header value from the response headers.
+        """Extracts a specific header value from the response headers.
 
         This method searches for a header in the response headers dictionary
         using a case-insensitive comparison and returns its corresponding value
@@ -298,7 +305,7 @@ class BrazeResponse:
 
 
 class BrazeResponseError:
-    """ Braze error response handler.
+    """Braze error response handler.
 
     This class represents an error response from Braze's API. It encapsulates
     the error details provided in the response, which usually include an error
@@ -315,11 +322,11 @@ class BrazeResponseError:
         self.message = message
 
     def code(self) -> int:
-        """ Error code."""
+        """Error code."""
 
         return self.code
 
     def message(self) -> str:
-        """ Error message."""
+        """Error message."""
 
         return self.message

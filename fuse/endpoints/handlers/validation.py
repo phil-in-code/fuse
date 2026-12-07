@@ -1,15 +1,18 @@
-""" Endpoints Validation.
+"""Endpoints Validation.
 
 Helper functions for validating common data values and objects related to Braze API requests.
 """
+
 from __future__ import annotations
 
 from fuse.endpoints.handlers.exceptions import MissingFieldError
 from fuse.endpoints.models.common import Prioritization, RequestFields
 
 
-def if_greater_than(field: int, threshold: int, description: str | None = None) -> None:
-    """ Evaluates if a given field value is greater than a specified threshold
+def if_greater_than(
+    field: int, threshold: int, description: str | None = None
+) -> None:
+    """Evaluates if a given field value is greater than a specified threshold
     and raises a ValueError with a descriptive error message when the
     condition is met.
 
@@ -35,7 +38,7 @@ def if_greater_than(field: int, threshold: int, description: str | None = None) 
 
 
 def email_prioritization(recipients: list[dict]) -> None:
-    """ Evaluates and checks the validity of email recipients and their prioritization fields.
+    """Evaluates and checks the validity of email recipients and their prioritization fields.
 
     This function ensures that each provided recipient dictionary includes the necessary
     'email' and 'prioritization' keys, and further validates that the prioritization listed
@@ -51,9 +54,19 @@ def email_prioritization(recipients: list[dict]) -> None:
     """
 
     for recipient in recipients:
-        if RequestFields.User.email in recipient and not RequestFields.UserData.prioritization in recipient:
-            raise MissingFieldError('missing prioritization array for email recipient')
-        elif RequestFields.User.email in recipient and RequestFields.UserData.prioritization in recipient:
+        if (
+            RequestFields.User.email in recipient
+            and not RequestFields.UserData.prioritization in recipient
+        ):
+            raise MissingFieldError(
+                "missing prioritization array for email recipient"
+            )
+        elif (
+            RequestFields.User.email in recipient
+            and RequestFields.UserData.prioritization in recipient
+        ):
             for priority in recipient[RequestFields.UserData.prioritization]:
                 if priority not in Prioritization.supported():
-                    raise MissingFieldError('email prioritization not supported')
+                    raise MissingFieldError(
+                        "email prioritization not supported"
+                    )
