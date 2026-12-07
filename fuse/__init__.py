@@ -41,12 +41,11 @@ class BrazeClient(ClientCore):
     def __init__(
         self, api_key: str, region: str = "EU-02", timeout: int = 30, **kwargs
     ) -> None:
-        super().__init__(api_key, region, timeout, **kwargs)
+        # Map the region code to its URL before initialising the core client,
+        # so `self.region` is a URL for direct `api_*` calls too.
+        region = datacenter.map_region(region) if region else datacenter.EU02
 
-        if region:
-            region = datacenter.map_region(region)
-        else:
-            region = datacenter.EU02
+        super().__init__(api_key, region, timeout, **kwargs)
 
         if kwargs.get("fast_json") and kwargs.get("fast_json") is True:
             try:
