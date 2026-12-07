@@ -54,7 +54,8 @@ def _http_request(
     """
 
     method = method.upper()
-    params, data = (None, data) if method == HTTP.Method.post else (data, None)
+    # Only GET sends its data as query parameters; other methods send a body.
+    params, data = (data, None) if method == HTTP.Method.get else (None, data)
 
     conn_timeout = timeout
     read_timeout = conn_timeout * 2
