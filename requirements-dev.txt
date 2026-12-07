@@ -1,4 +1,25 @@
-black==24.*
+# CODING STYLE #
+################
+flake8==7.3.*
+
+# GIT #
+#######
+pre-commit==4.*
+
+# FORMATTING AND LINTING #
+##########################
+ruff==0.16.*
+
+# TESTING #
+###########
 coverage==7.*
 pytest==8.*
 tox==4.*
+
+# TYPE CHECKING #
+#################
+pyright==1.1.*
+
+# SQL #
+#######
+sqlfluff==3.*
