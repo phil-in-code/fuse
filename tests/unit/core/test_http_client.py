@@ -15,7 +15,9 @@ def test_none_headers_sends_user_agent(request: mock.Mock) -> None:
 
 
 @mock.patch("fuse.core.http_client.requests.request")
-def test_headers_are_merged_without_mutating_caller(request: mock.Mock) -> None:
+def test_headers_are_merged_without_mutating_caller(
+    request: mock.Mock,
+) -> None:
     headers = {"Authorization": "Bearer key"}
 
     _http_request(URL, "get", {"a": 1}, headers=headers)
