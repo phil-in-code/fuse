@@ -19,46 +19,41 @@ class Region:
         self.US05 = "https://rest.iad-05.braze.com"
         self.US06 = "https://rest.iad-06.braze.com"
         self.US08 = "https://rest.iad-08.braze.com"
-        self.US10 = "https://rest.us-10.braze.comm"
+        self.US10 = "https://rest.us-10.braze.com"
         self.EU01 = "https://rest.fra-01.braze.eu"
         self.EU02 = "https://rest.fra-02.braze.eu"
         self.AU01 = "https://rest.au-01.braze.com"
         self.ID01 = "https://rest.id-01.braze.com"
 
     def map_region(self, region: str) -> str:
-        """Maps a given region code to a corresponding attribute value from the object.
+        """Maps a region code (e.g. ``"US-01"``) to its REST endpoint URL.
 
-        If no match is found, defaults to selecting the value tied to the attribute `EU02` (datacenter).
-
-        :param region: A string representing the region code.
-        :return: The value of the attribute that corresponds to the given region code.
+        :param region: A region code, case-insensitive.
+        :return: The REST endpoint URL for the region.
+        :raises ValueError: If the region code is not recognised. Falling back
+            to a default would send the API key and data to the wrong
+            datacenter.
         """
 
-        if region.upper() == "US-01":
-            select = self.US01
-        elif region.upper() == "US-02":
-            select = self.US02
-        elif region.upper() == "US-03":
-            select = self.US03
-        elif region.upper() == "US-04":
-            select = self.US04
-        elif region.upper() == "US-05":
-            select = self.US05
-        elif region.upper() == "US-06":
-            select = self.US06
-        elif region.upper() == "US-08":
-            select = self.US08
-        elif region.upper() == "US-10":
-            select = self.US10
-        elif region.upper() == "EU-01":
-            select = self.EU01
-        elif region.upper() == "EU-02":
-            select = self.EU02
-        elif region.upper() == "AU-01":
-            select = self.AU01
-        elif region.upper() == "ID-01":
-            select = self.ID01
-        else:
-            select = self.EU02
+        regions = {
+            "US-01": self.US01,
+            "US-02": self.US02,
+            "US-03": self.US03,
+            "US-04": self.US04,
+            "US-05": self.US05,
+            "US-06": self.US06,
+            "US-08": self.US08,
+            "US-10": self.US10,
+            "EU-01": self.EU01,
+            "EU-02": self.EU02,
+            "AU-01": self.AU01,
+            "ID-01": self.ID01,
+        }
 
-        return select
+        try:
+            return regions[region.upper()]
+        except KeyError:
+            raise ValueError(
+                f"unknown region {region!r}, expected one of: "
+                f"{', '.join(regions)}"
+            ) from None
