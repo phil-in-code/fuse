@@ -207,14 +207,54 @@ class ClientCore:
 
         :param endpoint: The API endpoint to send the DELETE request to.
         :type endpoint: str
-        :param data: The payload data to be sent with the DELETE request. Defaults to None.
+        :param data: Optional data to send as the JSON request body. Defaults to None.
         :type data: dict, optional
         :param headers: Custom headers to be included in the DELETE request. Defaults to None.
         :type headers: dict, optional
         :return: The response object resulting from the API request.
         """
 
-        return self._api_request(endpoint, HTTP.Method.delete, data, headers)
+        return self._api_request(
+            endpoint, HTTP.Method.delete, self._json_body(data), headers
+        )
+
+    def api_put(
+        self, endpoint: str, data: dict, headers: dict | None = None
+    ) -> BrazeResponse:
+        """Sends a PUT request with a JSON body to the specified endpoint.
+
+        :param endpoint: The API endpoint to send the PUT request to.
+        :param data: The data to send as the JSON request body.
+        :param headers: Optional HTTP headers to include in the request.
+        :return: The response from the API as a `BrazeResponse` object.
+        """
+
+        return self._api_request(
+            endpoint, HTTP.Method.put, self._format_json_payload(data), headers
+        )
+
+    def api_patch(
+        self, endpoint: str, data: dict, headers: dict | None = None
+    ) -> BrazeResponse:
+        """Sends a PATCH request with a JSON body to the specified endpoint.
+
+        :param endpoint: The API endpoint to send the PATCH request to.
+        :param data: The data to send as the JSON request body.
+        :param headers: Optional HTTP headers to include in the request.
+        :return: The response from the API as a `BrazeResponse` object.
+        """
+
+        return self._api_request(
+            endpoint,
+            HTTP.Method.patch,
+            self._format_json_payload(data),
+            headers,
+        )
+
+    def _json_body(self, data: dict | None) -> bytes | str | None:
+        """Serialises `data` as JSON, or returns None when there is no data."""
+
+        return None if data is None else self._format_json_payload(data)
 
     def _format_json_payload(self, data: dict) -> bytes | str | Any:
         """Formats the given data into a JSON payload using the appropriate serialization
