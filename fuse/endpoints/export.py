@@ -960,7 +960,14 @@ class Users(ClientCore):
         """
 
         if any(
-            [external_ids, user_aliases, device_id, braze_id, email_address]
+            [
+                external_ids,
+                user_aliases,
+                device_id,
+                braze_id,
+                email_address,
+                phone,
+            ]
         ):
             data = {}
         else:
