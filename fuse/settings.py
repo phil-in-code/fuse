@@ -50,10 +50,10 @@ class Region:
             "ID-01": self.ID01,
         }
 
-        try:
-            return regions[region.upper()]
-        except KeyError:
+        url = regions.get(region.upper()) if isinstance(region, str) else None
+        if url is None:
             raise ValueError(
                 f"unknown region {region!r}, expected one of: "
                 f"{', '.join(regions)}"
-            ) from None
+            )
+        return url

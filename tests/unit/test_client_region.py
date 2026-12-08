@@ -1,5 +1,7 @@
 from unittest import mock
 
+import pytest
+
 from fuse import BrazeClient
 
 
@@ -10,9 +12,13 @@ def test_client_region_is_url() -> None:
 
 
 def test_client_region_defaults_to_eu02() -> None:
-    assert (
-        BrazeClient("key", region="").region == "https://rest.fra-02.braze.eu"
-    )
+    assert BrazeClient("key").region == "https://rest.fra-02.braze.eu"
+
+
+@pytest.mark.parametrize("region", ["", None])
+def test_client_rejects_missing_region(region) -> None:
+    with pytest.raises(ValueError, match="unknown region"):
+        BrazeClient("key", region=region)
 
 
 @mock.patch("fuse.core.client.BrazeResponse")

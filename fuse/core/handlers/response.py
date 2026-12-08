@@ -11,8 +11,6 @@ from typing import Any
 from requests import Response
 from requests.structures import CaseInsensitiveDict
 
-from fuse.core.model import Options
-
 
 class BrazeResponse:
     """Represents a Braze API response.
@@ -30,19 +28,15 @@ class BrazeResponse:
     :type json_error: Optional[str]
     :ivar _json: Parsed JSON content of the response, if present.
     :type json: Optional[dict]
-    :ivar fast_json: Indicates whether a custom JSON serializer is used.
-    :type json_serialize: Optional[bool]
+    :ivar fast_json: Whether orjson is used to parse the response.
+    :type fast_json: bool
     """
 
-    def __init__(self, response, **kwargs):
+    def __init__(self, response, *, fast_json: bool = False):
         self.response = response
         self._json: Any = None
         self._json_error: str | None = None
-
-        self.fast_json = None
-        for k, v in kwargs.items():
-            if k.lower() == Options.JSON.custom_serializer:
-                self.fast_json = v
+        self.fast_json = fast_json
 
         try:
             if self.fast_json:

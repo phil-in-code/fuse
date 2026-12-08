@@ -12,7 +12,7 @@ import requests
 
 from fuse.core.handlers.response import BrazeResponse
 from fuse.core.http_client import _http_request, create_session
-from fuse.core.model import API, HTTP, MIME, Options
+from fuse.core.model import API, HTTP, MIME
 
 
 class ClientCore:
@@ -22,7 +22,7 @@ class ClientCore:
 
     The `ClientCore` class is designed to handle requests to the Braze API, allowing
     flexible configuration of headers, timeouts, and optional JSON serialization.
-    Additional parameters can be passed during initialization for further customization.
+    Options such as `fast_json` and `max_retries` are set at initialization.
     The class simplifies API interactions by providing dedicated methods for making
     requests and handling headers, as well as formatting JSON payloads.
 
@@ -32,8 +32,8 @@ class ClientCore:
     :type region: str
     :ivar timeout: The timeout period (in seconds) for the HTTP requests.
     :type timeout: int
-    :ivar fast_json: Optional callable or flag to customize JSON serialization.
-    :type json_serialize: Callable or None
+    :ivar fast_json: Whether orjson is used for JSON serialization.
+    :type fast_json: bool
     """
 
     def __init__(
@@ -43,8 +43,20 @@ class ClientCore:
         timeout: int = 30,
         session: requests.Session | None = None,
         max_retries: int = 3,
-        **kwargs,
+        *,
+        fast_json: bool = False,
     ):
+        # Check before creating the session, so a missing optional dependency
+        # fails here rather than on the first request.
+        if fast_json:
+            try:
+                import orjson  # noqa: F401 (availability check)
+            except ImportError as e:
+                raise ImportError(
+                    "fast_json=True requires the orjson package: "
+                    "pip install orjson"
+                ) from e
+
         self.api_key = api_key
         self.region = region
         self.timeout = timeout
@@ -52,13 +64,8 @@ class ClientCore:
         self.session = (
             session if session is not None else create_session(max_retries)
         )
-        self.options = kwargs  # Optional client settings defined when initializing a new Client object.
-
-        # Identify if performance JSON serialization is enabled.
-        self.fast_json = None
-        for k, v in kwargs.items():
-            if k.lower() == Options.JSON.custom_serializer:
-                self.fast_json = v
+        # Use orjson for request and response JSON.
+        self.fast_json = fast_json
 
     def _http_request(
         self,
@@ -93,7 +100,7 @@ class ClientCore:
             _http_request(
                 url, method, data, headers, self.timeout, self.session
             ),
-            **self.options,
+            fast_json=self.fast_json,
         )
 
     def _default_headers(self, headers: dict):
