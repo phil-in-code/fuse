@@ -12,7 +12,7 @@ from requests import Response
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
-from fuse.core.model import HTTP, MIME
+from fuse.core.model import API, HTTP, MIME
 
 from .errors import BrazeClientError
 
@@ -61,7 +61,7 @@ def _http_request(
     method: str,
     data: Any,
     headers: dict | None = None,
-    timeout: int = 30,
+    timeout: int = API.timeout,
     session: requests.Session | None = None,
 ) -> Response:
     """Performs an HTTP request to the specified URL using the provided method, data,

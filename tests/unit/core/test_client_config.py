@@ -6,7 +6,11 @@ from fuse.core.http_client import _http_request
 
 
 def _groups(client: BrazeClient) -> list:
-    return [v for v in vars(client).values() if isinstance(v, ClientCore)]
+    return [
+        v
+        for v in (getattr(client, n) for n in dir(type(client)))
+        if isinstance(v, ClientCore)
+    ]
 
 
 def test_options_reach_every_endpoint_group() -> None:
