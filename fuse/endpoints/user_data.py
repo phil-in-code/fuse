@@ -10,10 +10,13 @@ https://www.braze.com/docs/api/endpoints/user_data
 
 from __future__ import annotations
 
+import re
+
 from fuse.core.client import ClientCore
 from fuse.core.handlers.response import BrazeResponse
 from fuse.endpoints.handlers.exceptions import (
     MissingIdentifierError,
+    OutOfBoundsError,
     UserRequestError,
 )
 from fuse.endpoints.models.common import Prioritization, RequestFields
@@ -21,6 +24,19 @@ from fuse.endpoints.models.common import Prioritization, RequestFields
 # Max objects per /users/track request, combined across attributes, events
 # and purchases (current pricing; legacy contracts allow 75 of each).
 MAX_TRACK_OBJECTS = 75
+# Max objects of each type per /users/track request.
+MAX_TRACK_OBJECTS_PER_TYPE = 75
+
+# /users/track/bulk limits: objects per request (1,000 under the current
+# bulk rate-limit policy, 10,000 under the older one), objects per user, and
+# request body size.
+MAX_BULK_OBJECTS = 1_000
+MAX_BULK_OBJECTS_LEGACY = 10_000
+MAX_BULK_OBJECTS_PER_USER = 100
+MAX_BULK_BYTES = 2_000_000
+
+# `group_id` for /users/track request status tracking (beta).
+_GROUP_ID = re.compile(r"[A-Za-z0-9._~-]{1,128}")
 
 # Braze accepts exactly one of these per object.
 _PRIMARY_IDENTIFIERS = (
@@ -97,6 +113,86 @@ def _object_list(objects: list[dict] | None, name: str) -> list[dict]:
     return objects
 
 
+def _batch_data(
+    attributes: list[dict] | None,
+    events: list[dict] | None,
+    purchases: list[dict] | None,
+) -> dict:
+    """Builds the attributes, events and purchases arrays of a request,
+    requiring at least one object."""
+
+    data = {
+        name: _object_list(objects, name)
+        for name, objects in (
+            (RequestFields.User.attributes, attributes),
+            (RequestFields.User.events, events),
+            (RequestFields.User.purchases, purchases),
+        )
+        if objects
+    }
+    if not data:
+        raise UserRequestError(
+            "requires at least one of `attributes`, `events` or `purchases`"
+        )
+    return data
+
+
+def _check_counts(
+    data: dict, max_objects: int, max_per_type: int | None = None
+) -> None:
+    """Checks the number of objects in a request, in total and of each
+    type."""
+
+    if max_per_type is not None:
+        for name, objects in data.items():
+            if len(objects) > max_per_type:
+                raise UserRequestError(
+                    f"max `{name}` objects: {max_per_type}, "
+                    f"requested: {len(objects)}"
+                )
+
+    total = sum(len(v) for v in data.values())
+    if total > max_objects:
+        raise UserRequestError(
+            f"max objects (combined across attributes, events and "
+            f"purchases): {max_objects}, requested: {total}"
+        )
+
+
+def _track_options(
+    data: dict, group_id: str | None, skip_optional_event_processing: bool
+) -> dict:
+    """Adds the optional top-level /users/track fields to `data`."""
+
+    if group_id is not None:
+        if not isinstance(group_id, str) or not _GROUP_ID.fullmatch(group_id):
+            raise UserRequestError(
+                "`group_id` must be 1-128 characters of letters, digits "
+                "and . _ ~ -"
+            )
+        data[RequestFields.UserData.group_id] = group_id
+
+    if skip_optional_event_processing:
+        data[RequestFields.UserData.skip_optional_event_processing] = True
+
+    return data
+
+
+def _bulk_user(obj: dict) -> str:
+    """Returns a key for the user an object updates, for counting objects
+    per user. Requires an identifier, as /users/track/bulk does."""
+
+    for key in (*_PRIMARY_IDENTIFIERS, RequestFields.User.email):
+        if obj.get(key):
+            return f"{key}={obj[key]!r}"
+    if obj.get(RequestFields.User.phone):
+        return f"phone={obj[RequestFields.User.phone]!r}"
+    raise MissingIdentifierError(
+        "each object requires one of `external_id`, `user_alias`, "
+        "`braze_id`, `email` or `phone`"
+    )
+
+
 def _check_object_identifier(obj: dict, identifier: dict) -> None:
     """Rejects an object whose own primary identifier differs from the one
     given: Braze rejects objects with more than one."""
@@ -139,6 +235,8 @@ class UserData(ClientCore):
         *,
         user_alias: dict | None = None,
         braze_id: str | None = None,
+        group_id: str | None = None,
+        skip_optional_event_processing: bool = False,
     ) -> BrazeResponse:
         """Tracks attributes, events, purchases and subscription groups for
         one user.
@@ -174,6 +272,11 @@ class UserData(ClientCore):
         :param user_alias: The user's alias, as
             ``{"alias_name": ..., "alias_label": ...}``.
         :param braze_id: The Braze-assigned user ID.
+        :param group_id: Tracks processing of the request through
+            ``GET /users/track/status`` (beta). 1-128 characters of letters,
+            digits and ``. _ ~ -``.
+        :param skip_optional_event_processing: When True, Braze skips optional
+            processing of the events.
         :return: A BrazeResponse object containing the API response details.
         :raises MissingIdentifierError: If no identifier is given.
         :raises UserRequestError: If the identifiers or objects are invalid,
@@ -240,12 +343,8 @@ class UserData(ClientCore):
                 "`purchases` or `subscription_groups`"
             )
 
-        total = sum(len(v) for v in data.values())
-        if total > MAX_TRACK_OBJECTS:
-            raise UserRequestError(
-                f"max objects (combined across attributes, events and "
-                f"purchases): {MAX_TRACK_OBJECTS}, requested: {total}"
-            )
+        _check_counts(data, MAX_TRACK_OBJECTS)
+        _track_options(data, group_id, skip_optional_event_processing)
 
         return self.api_post("users/track", data)
 
@@ -254,49 +353,124 @@ class UserData(ClientCore):
         attributes: list[dict] | None = None,
         events: list[dict] | None = None,
         purchases: list[dict] | None = None,
+        *,
+        max_objects: int = MAX_TRACK_OBJECTS,
+        group_id: str | None = None,
+        skip_optional_event_processing: bool = False,
     ) -> BrazeResponse:
         """Tracks attributes, events and purchases for any number of users.
 
         Each object must carry its own user identifier.
 
-        A request can contain up to 75 objects in total, combined across attributes, events
-        and purchases. Braze's limit depends on your contract: 75 combined on current
-        (MAU-based) pricing, or 75 of each on legacy rate limits. This method enforces the
-        stricter combined limit so requests are valid on either.
+        Braze's limit on objects per request depends on your contract: 75
+        combined across attributes, events and purchases on current
+        (MAU-based) pricing, or 75 of each on legacy rate limits. The default
+        enforces the combined limit, which is valid on either; pass
+        ``max_objects=225`` on a legacy contract. No more than 75 objects of
+        each type are ever sent.
         See https://www.braze.com/docs/api/api_limits/
+
+        For large backfills, see `track_bulk`.
 
         :param attributes: A list of user attribute objects.
         :param events: A list of event objects.
         :param purchases: A list of purchase objects.
+        :param max_objects: The most objects to allow in the request, from 1
+            to 225.
+        :param group_id: Tracks processing of the request through
+            ``GET /users/track/status`` (beta). 1-128 characters of letters,
+            digits and ``. _ ~ -``.
+        :param skip_optional_event_processing: When True, Braze skips optional
+            processing of the events.
         :return: An instance of BrazeResponse containing the result of the post request.
-        :raises UserRequestError: If no objects are given, or the combined
-            number of attribute, event and purchase objects exceeds 75.
+        :raises OutOfBoundsError: If `max_objects` is not from 1 to 225.
+        :raises UserRequestError: If no objects are given, more objects are
+            given than allowed, or `group_id` is invalid.
         """
 
-        data = {
-            name: _object_list(objects, name)
-            for name, objects in (
-                (RequestFields.User.attributes, attributes),
-                (RequestFields.User.events, events),
-                (RequestFields.User.purchases, purchases),
-            )
-            if objects
-        }
-
-        if not data:
-            raise UserRequestError(
-                "requires at least one of `attributes`, `events` or "
-                "`purchases`"
+        limit = 3 * MAX_TRACK_OBJECTS_PER_TYPE
+        if not 1 <= max_objects <= limit:
+            raise OutOfBoundsError(
+                f"`max_objects` must be from 1 to {limit}, got: {max_objects}"
             )
 
-        total = sum(len(v) for v in data.values())
-        if total > MAX_TRACK_OBJECTS:
-            raise UserRequestError(
-                f"max objects (combined across attributes, events and "
-                f"purchases): {MAX_TRACK_OBJECTS}, requested: {total}"
-            )
+        data = _batch_data(attributes, events, purchases)
+        _check_counts(data, max_objects, MAX_TRACK_OBJECTS_PER_TYPE)
+        _track_options(data, group_id, skip_optional_event_processing)
 
         return self.api_post("users/track", data)
+
+    def track_bulk(
+        self,
+        attributes: list[dict] | None = None,
+        events: list[dict] | None = None,
+        purchases: list[dict] | None = None,
+        *,
+        max_objects: int = MAX_BULK_OBJECTS,
+    ) -> BrazeResponse:
+        """Tracks attributes, events and purchases for many users in one
+        request, for large backfills and syncs.
+
+        Uses ``POST /users/track/bulk``, a limited beta: the workspace must
+        have it enabled (otherwise Braze responds 404 "Feature not enabled")
+        and the API key needs the ``users.track.bulk`` permission. For
+        real-time updates, use `track` or `track_batch`, which Braze
+        prioritises during peak traffic.
+
+        Each object must carry its own user identifier: one of
+        `external_id`, `user_alias`, `braze_id`, `email` or `phone`. The
+        endpoint does not support `_update_existing_only` or `group_id`.
+
+        Limits checked before sending: up to 1,000 objects in total (10,000
+        under the older bulk rate-limit policy; set `max_objects`), up to 100
+        objects per user, and a request body of up to 2 MB.
+
+        WARNING: Creating or updating custom attributes incurs data points,
+        resulting in billing charges.
+
+        See https://www.braze.com/docs/api/endpoints/user_data/post_user_track_bulk
+
+        :param attributes: A list of user attribute objects.
+        :param events: A list of event objects.
+        :param purchases: A list of purchase objects.
+        :param max_objects: The most objects to allow in the request, from 1
+            to 10,000.
+        :return: An instance of BrazeResponse containing the result of the post request.
+        :raises OutOfBoundsError: If `max_objects` is not from 1 to 10,000.
+        :raises MissingIdentifierError: If an object has no user identifier.
+        :raises UserRequestError: If no objects are given, or a limit is
+            exceeded.
+        """
+
+        if not 1 <= max_objects <= MAX_BULK_OBJECTS_LEGACY:
+            raise OutOfBoundsError(
+                f"`max_objects` must be from 1 to {MAX_BULK_OBJECTS_LEGACY}, "
+                f"got: {max_objects}"
+            )
+
+        data = _batch_data(attributes, events, purchases)
+        _check_counts(data, max_objects)
+
+        per_user: dict[str, int] = {}
+        for objects in data.values():
+            for obj in objects:
+                user = _bulk_user(obj)
+                per_user[user] = per_user.get(user, 0) + 1
+                if per_user[user] > MAX_BULK_OBJECTS_PER_USER:
+                    raise UserRequestError(
+                        f"max objects per user: {MAX_BULK_OBJECTS_PER_USER}, "
+                        f"exceeded for {user}"
+                    )
+
+        body = self._format_json_payload(data)
+        size = len(body.encode() if isinstance(body, str) else body)
+        if size > MAX_BULK_BYTES:
+            raise UserRequestError(
+                f"max request body size: {MAX_BULK_BYTES} bytes, "
+                f"requested: {size}"
+            )
+
+        return self.api_post("users/track/bulk", data)
 
     def delete(self, external_ids: list[str]) -> BrazeResponse:
         """Deletes multiple profiles based on the list of external IDs provided.
