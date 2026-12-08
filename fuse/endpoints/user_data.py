@@ -193,6 +193,40 @@ def _bulk_user(obj: dict) -> str:
     )
 
 
+# Fields Braze requires on each event and purchase object.
+_REQUIRED_FIELDS = {
+    RequestFields.User.events: ("name", "time"),
+    RequestFields.User.purchases: ("product_id", "currency", "price", "time"),
+}
+# Max purchase `quantity` on /users/track.
+MAX_PURCHASE_QUANTITY = 100
+
+
+def _check_objects(data: dict, max_quantity: int | None = None) -> None:
+    """Checks that event and purchase objects have their required fields,
+    and that purchase quantities are within `max_quantity`."""
+
+    for name, fields in _REQUIRED_FIELDS.items():
+        for index, obj in enumerate(data.get(name, [])):
+            missing = [f for f in fields if obj.get(f) in (None, "")]
+            if missing:
+                raise UserRequestError(
+                    f"`{name}[{index}]` is missing required field(s): "
+                    f"{', '.join(missing)}"
+                )
+
+    if max_quantity is not None:
+        for index, obj in enumerate(
+            data.get(RequestFields.User.purchases, [])
+        ):
+            quantity = obj.get("quantity")
+            if quantity is not None and not 1 <= quantity <= max_quantity:
+                raise UserRequestError(
+                    f"`purchases[{index}].quantity` must be from 1 to "
+                    f"{max_quantity}, got: {quantity}"
+                )
+
+
 def _check_object_identifier(obj: dict, identifier: dict) -> None:
     """Rejects an object whose own primary identifier differs from the one
     given: Braze rejects objects with more than one."""
@@ -250,8 +284,11 @@ class UserData(ClientCore):
         Up to 75 objects are sent in one request: the attributes object plus
         every event and purchase. Use `track_batch` for more than one user.
 
-        WARNING: Creating or updating custom attributes incurs data points,
-        resulting in billing charges.
+        Braze responds 201 even when some objects are rejected, so check
+        ``res.partial_errors()`` as well as ``res.is_ok()``.
+
+        WARNING: Braze counts a data point for each attribute it processes,
+        including custom attributes, which results in billing charges.
 
         See https://www.braze.com/docs/api/endpoints/user_data/post_user_track
 
@@ -279,7 +316,8 @@ class UserData(ClientCore):
             processing of the events.
         :return: A BrazeResponse object containing the API response details.
         :raises MissingIdentifierError: If no identifier is given.
-        :raises UserRequestError: If the identifiers or objects are invalid,
+        :raises UserRequestError: If the identifiers or objects are invalid (including
+            events or purchases missing required fields),
             or more than 75 objects would be sent.
         """
 
@@ -344,6 +382,7 @@ class UserData(ClientCore):
             )
 
         _check_counts(data, MAX_TRACK_OBJECTS)
+        _check_objects(data, MAX_PURCHASE_QUANTITY)
         _track_options(data, group_id, skip_optional_event_processing)
 
         return self.api_post("users/track", data)
@@ -372,6 +411,9 @@ class UserData(ClientCore):
 
         For large backfills, see `track_bulk`.
 
+        Braze responds 201 even when some objects are rejected, so check
+        ``res.partial_errors()`` as well as ``res.is_ok()``.
+
         :param attributes: A list of user attribute objects.
         :param events: A list of event objects.
         :param purchases: A list of purchase objects.
@@ -396,6 +438,7 @@ class UserData(ClientCore):
 
         data = _batch_data(attributes, events, purchases)
         _check_counts(data, max_objects, MAX_TRACK_OBJECTS_PER_TYPE)
+        _check_objects(data, MAX_PURCHASE_QUANTITY)
         _track_options(data, group_id, skip_optional_event_processing)
 
         return self.api_post("users/track", data)
@@ -425,8 +468,11 @@ class UserData(ClientCore):
         under the older bulk rate-limit policy; set `max_objects`), up to 100
         objects per user, and a request body of up to 2 MB.
 
-        WARNING: Creating or updating custom attributes incurs data points,
-        resulting in billing charges.
+        Braze responds 201 even when some objects are rejected, so check
+        ``res.partial_errors()`` as well as ``res.is_ok()``.
+
+        WARNING: Braze counts a data point for each attribute it processes,
+        including custom attributes, which results in billing charges.
 
         See https://www.braze.com/docs/api/endpoints/user_data/post_user_track_bulk
 
@@ -450,6 +496,7 @@ class UserData(ClientCore):
 
         data = _batch_data(attributes, events, purchases)
         _check_counts(data, max_objects)
+        _check_objects(data)
 
         per_user: dict[str, int] = {}
         for objects in data.values():
@@ -472,31 +519,69 @@ class UserData(ClientCore):
 
         return self.api_post("users/track/bulk", data)
 
-    def delete(self, external_ids: list[str]) -> BrazeResponse:
-        """Deletes multiple profiles based on the list of external IDs provided.
+    def delete(
+        self,
+        external_ids: list[str] | None = None,
+        *,
+        user_aliases: list[dict] | None = None,
+        braze_ids: list[str] | None = None,
+    ) -> BrazeResponse:
+        """Deletes up to 50 user profiles.
 
-        The method sends a POST request to delete the specified user profiles from the system.
-        If the number of external IDs exceeds the limit of 50, a UserRequestError is raised.
+        Identify the profiles with one of `external_ids`, `user_aliases` or
+        `braze_ids`: Braze accepts only one kind of identifier per request.
 
         WARNING: Deleting a user profile cannot be undone. It will permanently remove users
         which may cause discrepancies in your data.
 
-        :param external_ids: List of external IDs representing the user profiles to be deleted.
-                            The list must contain 50 or fewer entries.
-        :type external_ids: list[str]
+        See https://www.braze.com/docs/api/endpoints/user_data/post_user_delete
+
+        :param external_ids: External IDs of the profiles to delete.
+        :param user_aliases: Aliases of the profiles to delete, each as
+            ``{"alias_name": ..., "alias_label": ...}``.
+        :param braze_ids: Braze-assigned IDs of the profiles to delete.
         :return: The response object containing the results of the delete operation.
         :rtype: BrazeResponse
-        :raises UserRequestError: If the number of external IDs exceeds the allowed limit of 50.
+        :raises MissingIdentifierError: If no identifiers are given.
+        :raises UserRequestError: If more than one kind of identifier or
+            more than 50 profiles are given, or an alias is incomplete.
         """
 
-        if len(external_ids) > 50:
+        given = {
+            k: v
+            for k, v in (
+                (RequestFields.User.external_ids, external_ids),
+                (RequestFields.User.user_aliases, user_aliases),
+                (RequestFields.User.braze_ids, braze_ids),
+            )
+            if v
+        }
+        if not given:
+            raise MissingIdentifierError(
+                "requires one of `external_ids`, `user_aliases` or `braze_ids`"
+            )
+        if len(given) > 1:
             raise UserRequestError(
-                f"max profiles for deletion: 50, requested: {len(external_ids)}"
+                "give only one of `external_ids`, `user_aliases` or "
+                f"`braze_ids`, got: {', '.join(given)}"
             )
 
-        data = {RequestFields.User.external_ids: external_ids}
+        ((name, ids),) = given.items()
+        if len(ids) > 50:
+            raise UserRequestError(
+                f"max profiles for deletion: 50, requested: {len(ids)}"
+            )
+        if name == RequestFields.User.user_aliases and not all(
+            isinstance(a, dict)
+            and a.get(RequestFields.User.alias_name)
+            and a.get(RequestFields.User.alias_label)
+            for a in ids
+        ):
+            raise UserRequestError(
+                "each user alias requires `alias_name` and `alias_label`"
+            )
 
-        return self.api_post("users/delete", data)
+        return self.api_post("users/delete", {name: ids})
 
     def merge_email(
         self,
@@ -606,6 +691,7 @@ class UserData(ClientCore):
                     },
                 }
             ],
+            # Not in Braze's current /users/identify docs; kept as sent before.
             "merge_behavior": "merge",
         }
 

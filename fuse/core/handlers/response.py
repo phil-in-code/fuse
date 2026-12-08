@@ -66,6 +66,24 @@ class BrazeResponse:
             self.response.status_code
         ).startswith(success_code_prefix)
 
+    def partial_errors(self) -> list[dict]:
+        """Returns the per-object errors in a successful response.
+
+        Some endpoints, such as ``/users/track``, respond with a 2xx status
+        even when some objects were rejected, listing them in an ``errors``
+        array: for example ``{"type": "...", "input_array": "events",
+        "index": 0}``. `is_ok` is True for such a response, so check this as
+        well.
+
+        :return: The ``errors`` array, or an empty list if there is none.
+        :rtype: list[dict]
+        """
+
+        if not self.is_ok() or not isinstance(self._json, dict):
+            return []
+        errors = self._json.get("errors")
+        return errors if isinstance(errors, list) else []
+
     def body(self, as_json=True) -> Any | dict | bytes:
         """Returns the body content of the response, either in JSON format or as
         raw bytes, depending on the input parameter.
