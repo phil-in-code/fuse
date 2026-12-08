@@ -146,6 +146,7 @@ class RequestFields:
         alias_label = "alias_label"
         attributes = "attributes"
         braze_id = "braze_id"
+        braze_ids = "braze_ids"
         device_id = "device_id"
         email = "email"
         email_address = "email_address"
