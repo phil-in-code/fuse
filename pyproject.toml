@@ -43,6 +43,10 @@ dependencies = [
 [tool.setuptools.dynamic]
 version = {attr = "fuse.__version__"}
 
+[tool.setuptools.package-data]
+# Marks the package as typed (PEP 561) for type checkers.
+fuse = ["py.typed"]
+
 [project.urls]
 Repository = "https://github.com/phil-in-code/fuse"
 Homepage = "https://github.com/phil-in-code/fuse"
