@@ -4,15 +4,21 @@ Classes and constants related to the core model of the Fuse client.
 """
 
 from fuse import __version__
+from fuse.settings import Region as _Datacenter
 
 
 class API:
     """API Constants."""
 
+    # Default connection timeout in seconds; the read timeout is double.
+    timeout = 30
+
     class Region:
         """API Regions - datacenter location for Braze Workspace."""
 
-        default = "https://rest.fra-02.braze.eu"
+        # Default region code, and its REST endpoint URL.
+        code = "EU-02"
+        default = _Datacenter().map_region(code)
 
 
 class HTTP:

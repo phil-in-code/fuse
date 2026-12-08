@@ -10,13 +10,16 @@ from __future__ import annotations
 __version__ = "0.8.4"
 
 
+from functools import cached_property
+from typing import TypeVar
+
 import requests
 
-# Import Core API client.
-from fuse.settings import Region
-
 from . import utils  # noqa: F401 (keeps fuse.utils available)
+
+# Core API client.
 from .core.client import ClientCore
+from .core.model import API
 
 # Braze endpoint groups.
 from .endpoints.documentation import Documentation
@@ -36,9 +39,14 @@ from .endpoints.messages import Schedule, Send
 from .endpoints.subscription_groups import SubscriptionGroups
 from .endpoints.templates import Templates
 from .endpoints.user_data import UserData
+from .settings import Region
+
+__all__ = ["BrazeClient", "ClientCore", "Region", "__version__"]
 
 # Manage datacenter allocation.
 datacenter = Region()
+
+_Group = TypeVar("_Group", bound=ClientCore)
 
 
 class BrazeClient(ClientCore):
@@ -67,8 +75,8 @@ class BrazeClient(ClientCore):
     def __init__(
         self,
         api_key: str,
-        region: str = "EU-02",
-        timeout: int = 30,
+        region: str = API.Region.code,
+        timeout: int = API.timeout,
         *,
         fast_json: bool = False,
         max_retries: int = 3,
@@ -88,34 +96,87 @@ class BrazeClient(ClientCore):
             fast_json=fast_json,
         )
 
-        # Share the client's settings and one session (connection pool and
-        # retry policy) across groups.
-        kwargs = {"session": self.session, "fast_json": fast_json}
+    def _group(self, group: type[_Group]) -> _Group:
+        """Builds an endpoint group that shares this client's settings and
+        session (connection pool and retry policy)."""
 
-        self.documentation = Documentation()
-        # Endpoints are grouped according to Braze model and documentation.
-        # Export group.
-        self.export = Export(api_key, region, timeout, **kwargs)
-        self.export_campaigns = Campaigns(api_key, region, timeout, **kwargs)
-        self.export_canvas = Canvas(api_key, region, timeout, **kwargs)
-        self.export_custom_events = CustomEvents(
-            api_key, region, timeout, **kwargs
+        return group(
+            self.api_key,
+            self.region,
+            self.timeout,
+            session=self.session,
+            fast_json=self.fast_json,
         )
-        self.export_kpis = KPIs(api_key, region, timeout, **kwargs)
-        self.export_purchases = Purchases(api_key, region, timeout, **kwargs)
-        self.export_segments = Segments(api_key, region, timeout, **kwargs)
-        self.export_sessions = Sessions(api_key, region, timeout, **kwargs)
-        self.export_users = Users(api_key, region, timeout, **kwargs)
-        # Email Lists & Addresses group.
-        self.email = Email(api_key, region, timeout, **kwargs)
-        # Messages group.
-        self.schedule = Schedule(api_key, region, timeout, **kwargs)
-        self.send = Send(api_key, region, timeout, **kwargs)
-        # Subscription Groups group.
-        self.subscription = SubscriptionGroups(
-            api_key, region, timeout, **kwargs
-        )
-        # Template group.
-        self.template = Templates(api_key, region, timeout, **kwargs)
-        # User Data group.
-        self.user = UserData(api_key, region, timeout, **kwargs)
+
+    # Endpoint groups follow the Braze model and documentation. Each is built
+    # on first use and then reused.
+
+    @cached_property
+    def documentation(self) -> Documentation:
+        return Documentation()
+
+    # Export group.
+    @cached_property
+    def export(self) -> Export:
+        return self._group(Export)
+
+    @cached_property
+    def export_campaigns(self) -> Campaigns:
+        return self._group(Campaigns)
+
+    @cached_property
+    def export_canvas(self) -> Canvas:
+        return self._group(Canvas)
+
+    @cached_property
+    def export_custom_events(self) -> CustomEvents:
+        return self._group(CustomEvents)
+
+    @cached_property
+    def export_kpis(self) -> KPIs:
+        return self._group(KPIs)
+
+    @cached_property
+    def export_purchases(self) -> Purchases:
+        return self._group(Purchases)
+
+    @cached_property
+    def export_segments(self) -> Segments:
+        return self._group(Segments)
+
+    @cached_property
+    def export_sessions(self) -> Sessions:
+        return self._group(Sessions)
+
+    @cached_property
+    def export_users(self) -> Users:
+        return self._group(Users)
+
+    # Email Lists & Addresses group.
+    @cached_property
+    def email(self) -> Email:
+        return self._group(Email)
+
+    # Messages group.
+    @cached_property
+    def schedule(self) -> Schedule:
+        return self._group(Schedule)
+
+    @cached_property
+    def send(self) -> Send:
+        return self._group(Send)
+
+    # Subscription Groups group.
+    @cached_property
+    def subscription(self) -> SubscriptionGroups:
+        return self._group(SubscriptionGroups)
+
+    # Template group.
+    @cached_property
+    def template(self) -> Templates:
+        return self._group(Templates)
+
+    # User Data group.
+    @cached_property
+    def user(self) -> UserData:
+        return self._group(UserData)

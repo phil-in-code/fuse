@@ -34,3 +34,24 @@ def test_fast_json_checked_before_session_created() -> None:
 
 def test_package_is_marked_typed() -> None:
     assert files("fuse").joinpath("py.typed").is_file()
+
+
+def test_endpoint_groups_built_on_first_use_and_reused() -> None:
+    client = BrazeClient("key", region="US-01")
+
+    assert "export_users" not in vars(client)
+    assert client.export_users is client.export_users
+    assert "export_users" in vars(client)
+
+
+def test_public_api() -> None:
+    import fuse
+
+    assert set(fuse.__all__) == {
+        "BrazeClient",
+        "ClientCore",
+        "Region",
+        "__version__",
+    }
+    for name in fuse.__all__:
+        assert hasattr(fuse, name)

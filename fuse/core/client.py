@@ -40,7 +40,7 @@ class ClientCore:
         self,
         api_key: str,
         region: str = API.Region.default,
-        timeout: int = 30,
+        timeout: int = API.timeout,
         session: requests.Session | None = None,
         max_retries: int = 3,
         *,

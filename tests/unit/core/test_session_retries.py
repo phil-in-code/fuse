@@ -93,5 +93,9 @@ def test_max_retries_zero_disables_retries(server: str) -> None:
 def test_endpoint_groups_share_one_session() -> None:
     client = BrazeClient("key", region="US-01")
 
-    groups = [v for v in vars(client).values() if isinstance(v, ClientCore)]
+    groups = [
+        v
+        for v in (getattr(client, n) for n in dir(type(client)))
+        if isinstance(v, ClientCore)
+    ]
     assert {id(g.session) for g in groups} == {id(client.session)}
