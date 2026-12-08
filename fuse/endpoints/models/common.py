@@ -161,4 +161,6 @@ class RequestFields:
     class UserData:
         """Track fields."""
 
+        group_id = "group_id"
         prioritization = "prioritization"
+        skip_optional_event_processing = "skip_optional_event_processing"

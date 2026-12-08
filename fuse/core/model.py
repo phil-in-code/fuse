@@ -43,8 +43,6 @@ class MIME:
         authorization = "Authorization"
         content_type = "Content-Type"
         user_agent = "User-Agent"
-        # Custom header required for bulk user updates using the `track` endpoint.
-        x_braze_bulk = "X-Braze-Bulk"
 
         class Authorization:
             """API Authorization strategies."""
