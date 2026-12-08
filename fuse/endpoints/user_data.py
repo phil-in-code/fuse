@@ -18,6 +18,96 @@ from fuse.endpoints.handlers.exceptions import (
 )
 from fuse.endpoints.models.common import Prioritization, RequestFields
 
+# Max objects per /users/track request, combined across attributes, events
+# and purchases (current pricing; legacy contracts allow 75 of each).
+MAX_TRACK_OBJECTS = 75
+
+# Braze accepts exactly one of these per object.
+_PRIMARY_IDENTIFIERS = (
+    RequestFields.User.external_id,
+    RequestFields.User.user_alias,
+    RequestFields.User.braze_id,
+)
+
+
+def _identifier(
+    external_id: str | None,
+    user_alias: dict | None,
+    braze_id: str | None,
+    email: str | None,
+) -> dict | None:
+    """Returns the identifier to find the user by: the one primary
+    identifier given, else `email`. None if neither was given."""
+
+    primaries = {
+        k: v
+        for k, v in zip(
+            _PRIMARY_IDENTIFIERS, (external_id, user_alias, braze_id)
+        )
+        if v
+    }
+    if len(primaries) > 1:
+        raise UserRequestError(
+            "give only one of `external_id`, `user_alias` or `braze_id`, "
+            f"got: {', '.join(primaries)}"
+        )
+
+    if user_alias and not (
+        isinstance(user_alias, dict)
+        and user_alias.get(RequestFields.User.alias_name)
+        and user_alias.get(RequestFields.User.alias_label)
+    ):
+        raise UserRequestError(
+            "`user_alias` requires `alias_name` and `alias_label`"
+        )
+
+    if primaries:
+        return primaries
+    if email:
+        return {RequestFields.User.email: email}
+    return None
+
+
+def _single_object(obj: dict | list[dict] | None) -> dict | None:
+    """Returns the attributes object, accepting a list of one object."""
+
+    if obj is None:
+        return None
+    if isinstance(obj, list):
+        if len(obj) > 1:
+            raise UserRequestError(
+                "`attributes` takes one object per user. Use the "
+                "`track_batch` method for more than one user"
+            )
+        obj = obj[0] if obj else None
+    if obj is not None and not isinstance(obj, dict):
+        raise UserRequestError("`attributes` must be an object (dict)")
+    return obj
+
+
+def _object_list(objects: list[dict] | None, name: str) -> list[dict]:
+    """Checks that `objects` is a list of objects (dicts)."""
+
+    if not objects:
+        return []
+    if not isinstance(objects, list) or not all(
+        isinstance(o, dict) for o in objects
+    ):
+        raise UserRequestError(f"`{name}` must be a list of objects (dicts)")
+    return objects
+
+
+def _check_object_identifier(obj: dict, identifier: dict) -> None:
+    """Rejects an object whose own primary identifier differs from the one
+    given: Braze rejects objects with more than one."""
+
+    for key in _PRIMARY_IDENTIFIERS:
+        if key in obj and obj[key] != identifier.get(key):
+            raise UserRequestError(
+                f"object has its own `{key}`, which conflicts with the user "
+                "identifier given. Pass the identifier as an argument only"
+            )
+
 
 class UserData(ClientCore):
     """Handles user data operations utilizing the Braze API.
@@ -40,107 +130,134 @@ class UserData(ClientCore):
         external_id: str | None = None,
         email: str | None = None,
         phone: str | None = None,
-        attributes: list[dict] | None = None,
+        attributes: dict | list[dict] | None = None,
         events: list[dict] | None = None,
         purchases: list[dict] | None = None,
         subscription_groups: list[dict] | None = None,
         merge_objects: bool = False,
         update_existing_only: bool = False,
+        *,
+        user_alias: dict | None = None,
+        braze_id: str | None = None,
     ) -> BrazeResponse:
-        """Tracks attributes, events, purchases, and subscription groups for a specific user
-        identified by `external_id`, `email`, or `phone`.
+        """Tracks attributes, events, purchases and subscription groups for
+        one user.
 
-        This method sends data to the Braze API to update or create user profiles,
-        depending on the provided flags and data.
+        Identify the user with exactly one primary identifier: `external_id`,
+        `user_alias` or `braze_id`. With none, `email` is used to find the
+        user, then `phone`. When a primary identifier is given, `email` and
+        `phone` are stored as profile attributes, as Braze does. Objects must
+        not carry a different primary identifier of their own.
 
-        WARNING: Creating or updating custom attributes incurs data points, resulting in billing charges.
+        Up to 75 objects are sent in one request: the attributes object plus
+        every event and purchase. Use `track_batch` for more than one user.
 
-        :param external_id: The unique external identifier for the user.
-        :param email: The email address of the user.
-        :param phone: The phone number of the user.
-        :param attributes: A list of dictionaries representing user attributes.
-        :param events: A list of dictionaries representing events associated with the user.
-        :param purchases: A list of dictionaries representing purchase data for the user.
-        :param subscription_groups: A list of subscription groups linked to the user.
-            Requires `attributes` to be provided.
-        :param merge_objects: When True, deep-merges nested custom attribute objects rather than
-            overwriting them. Applies to the attributes object only.
-        :param update_existing_only: When True, prevents the creation of a new user
-            profile if the `external_id` does not exist, and only updates existing profiles.
+        WARNING: Creating or updating custom attributes incurs data points,
+        resulting in billing charges.
+
+        See https://www.braze.com/docs/api/endpoints/user_data/post_user_track
+
+        :param external_id: The user's external ID.
+        :param email: The user's email address.
+        :param phone: The user's phone number, in E.164 format.
+        :param attributes: The user's attributes, as one object. A list
+            holding a single object is also accepted.
+        :param events: Event objects for the user.
+        :param purchases: Purchase objects for the user.
+        :param subscription_groups: Subscription group updates, sent in the
+            attributes object (one is created if `attributes` is not given).
+        :param merge_objects: When True, deep-merges nested custom attribute
+            objects rather than overwriting them. Applies to the attributes
+            object only.
+        :param update_existing_only: When True, only updates an existing
+            profile and never creates one.
+        :param user_alias: The user's alias, as
+            ``{"alias_name": ..., "alias_label": ...}``.
+        :param braze_id: The Braze-assigned user ID.
         :return: A BrazeResponse object containing the API response details.
+        :raises MissingIdentifierError: If no identifier is given.
+        :raises UserRequestError: If the identifiers or objects are invalid,
+            or more than 75 objects would be sent.
         """
 
-        if not any([external_id, email, phone]):
-            raise MissingIdentifierError(
-                "requires one of `external_id`, `email` or `phone`"
-            )
-
-        # `data` is the root object containing attributes, events and purchases objects.
-        data = {}
-        # Container for attributes, events and purchases objects.
-        default = {}
-
-        if external_id:
-            default.update({RequestFields.User.external_id: external_id})
-
-        if email:
-            default.update({RequestFields.User.email: email})
-
-        if phone:
-            default.update({RequestFields.User.phone: phone})
-
-        # If this value is omitted, Braze will create a new user profile if the `external_id` does not already exist.
-        if update_existing_only:
-            default.update({"_update_existing_only": True})
-
-        for _obj in [attributes, events, purchases]:
-            if _obj:
-                if len(_obj) > 1:
-                    raise UserRequestError(
-                        "greater than one user object provided. Use the `track_batch` method"
-                    )
-
-                if not isinstance(_obj, list):
-                    raise UserRequestError(f"{_obj} is not of an object-array")
-
-        if not attributes and subscription_groups:
-            raise UserRequestError(
-                "subscription groups requires parent object: attributes"
-            )
-
-        if attributes:
-            attribute = {**default, **attributes[0]}
-
-            # `_merge_objects` only applies to user attribute objects (nested custom attributes).
-            if merge_objects:
-                attribute.update({"_merge_objects": True})
-
-            data.update({RequestFields.User.attributes: [attribute]})
-
-            if subscription_groups:
-                data[RequestFields.User.attributes][0].update(
-                    {
-                        RequestFields.User.subscription_groups: subscription_groups
-                    },
+        identifier = _identifier(external_id, user_alias, braze_id, email)
+        if identifier is None:
+            if not phone:
+                raise MissingIdentifierError(
+                    "requires one of `external_id`, `user_alias`, "
+                    "`braze_id`, `email` or `phone`"
                 )
+            identifier = {RequestFields.User.phone: phone}
+
+        # Email and phone not used to find the user are profile attributes.
+        profile = {
+            k: v
+            for k, v in (
+                (RequestFields.User.email, email),
+                (RequestFields.User.phone, phone),
+            )
+            if v and k not in identifier
+        }
+
+        attribute = _single_object(attributes)
+        events = _object_list(events, RequestFields.User.events)
+        purchases = _object_list(purchases, RequestFields.User.purchases)
+        for obj in [attribute or {}, *events, *purchases]:
+            _check_object_identifier(obj, identifier)
+
+        # Shared by every object: the identifier, and whether profiles may be
+        # created. Omitted, Braze creates a profile for an unknown user.
+        default = dict(identifier)
+        if update_existing_only:
+            default["_update_existing_only"] = True
+
+        data: dict = {}
+
+        if attribute is not None or subscription_groups or profile:
+            attribute = {**default, **profile, **(attribute or {})}
+            # `_merge_objects` only applies to user attribute objects.
+            if merge_objects:
+                attribute["_merge_objects"] = True
+            if subscription_groups:
+                attribute[RequestFields.User.subscription_groups] = (
+                    subscription_groups
+                )
+            data[RequestFields.User.attributes] = [attribute]
 
         if events:
-            data.update(
-                {RequestFields.User.events: [{**default, **events[0]}]}
-            )
+            data[RequestFields.User.events] = [
+                {**default, **e} for e in events
+            ]
 
         if purchases:
-            data.update(
-                {RequestFields.User.purchases: [{**default, **purchases[0]}]}
+            data[RequestFields.User.purchases] = [
+                {**default, **p} for p in purchases
+            ]
+
+        if not data:
+            raise UserRequestError(
+                "requires at least one of `attributes`, `events`, "
+                "`purchases` or `subscription_groups`"
+            )
+
+        total = sum(len(v) for v in data.values())
+        if total > MAX_TRACK_OBJECTS:
+            raise UserRequestError(
+                f"max objects (combined across attributes, events and "
+                f"purchases): {MAX_TRACK_OBJECTS}, requested: {total}"
             )
 
         return self.api_post("users/track", data)
 
     def track_batch(
-        self, attributes=None, events=None, purchases=None
+        self,
+        attributes: list[dict] | None = None,
+        events: list[dict] | None = None,
+        purchases: list[dict] | None = None,
     ) -> BrazeResponse:
-        """Tracks a batch of user-related data, such as attributes, events, and purchases,
-        and sends it to the Braze API.
+        """Tracks attributes, events and purchases for any number of users.
+
+        Each object must carry its own user identifier.
 
         A request can contain up to 75 objects in total, combined across attributes, events
         and purchases. Braze's limit depends on your contract: 75 combined on current
@@ -148,36 +265,36 @@ class UserData(ClientCore):
         stricter combined limit so requests are valid on either.
         See https://www.braze.com/docs/api/api_limits/
 
-        The method will raise an error if limits are exceeded.
-
-        :param attributes: A list of user attributes to be tracked.
-                           Each attribute object represents metadata about individual users.
-        :param events: A list of event objects to be tracked.
-                       Each event represents user-triggered actions or occurrences.
-        :param purchases: A list of purchase objects to be tracked.
-                          Each purchase object contains information about transactions made by users.
+        :param attributes: A list of user attribute objects.
+        :param events: A list of event objects.
+        :param purchases: A list of purchase objects.
         :return: An instance of BrazeResponse containing the result of the post request.
-        :raises UserRequestError: If the combined number of attribute, event and purchase objects exceeds 75.
+        :raises UserRequestError: If no objects are given, or the combined
+            number of attribute, event and purchase objects exceeds 75.
         """
 
-        total = sum(
-            len(_obj) for _obj in (attributes, events, purchases) if _obj
-        )
-        if total > 75:
+        data = {
+            name: _object_list(objects, name)
+            for name, objects in (
+                (RequestFields.User.attributes, attributes),
+                (RequestFields.User.events, events),
+                (RequestFields.User.purchases, purchases),
+            )
+            if objects
+        }
+
+        if not data:
             raise UserRequestError(
-                f"max objects (combined across attributes, events and purchases): 75, requested: {total}"
+                "requires at least one of `attributes`, `events` or "
+                "`purchases`"
             )
 
-        data = {}
-
-        if attributes:
-            data.update({RequestFields.User.attributes: attributes})
-
-        if events:
-            data.update({RequestFields.User.events: events})
-
-        if purchases:
-            data.update({RequestFields.User.purchases: purchases})
+        total = sum(len(v) for v in data.values())
+        if total > MAX_TRACK_OBJECTS:
+            raise UserRequestError(
+                f"max objects (combined across attributes, events and "
+                f"purchases): {MAX_TRACK_OBJECTS}, requested: {total}"
+            )
 
         return self.api_post("users/track", data)
 
