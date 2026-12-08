@@ -1,40 +1,73 @@
-""" Examples: Export-Users Endpoints."""
+"""Export users: fetch profiles, or export a whole segment.
 
-import os
-from typing import Union
+Usage:
+    python examples/export_users.py profile --external-id user-123
+    python examples/export_users.py profile --email ada@example.com
+    python examples/export_users.py segment --segment-id ID \\
+        --callback-endpoint https://example.com/braze-export
+"""
 
-from fuse import BrazeClient
-from fuse.core.handlers.response import BrazeResponse
+from __future__ import annotations
 
+import argparse
+import sys
 
-braze = BrazeClient(os.environ['API_KEY'], fast_json=False)
+from _common import client, report
 
-
-# (Supported) FUNCTION: [profile_external_id, profile_email]
-
-res: Union[BrazeResponse, None] = None
-
-if os.environ['FUNCTION'] == 'profile_external_id':
-    res = braze.export_users.profile(external_id=os.environ[os.environ['EXTERNAL_ID']])
-
-if os.environ['FUNCTION'] == 'profile_email':
-    res = braze.export_users.profile(email_address=os.environ['EMAIL'])
-
-if os.environ['FUNCTION'] and res:
-    print(f"Status Code: {res.status_code()}")
-    print(f"JSON Body: {res.body()}")
+# Exporting only the fields you need is faster and lighter on rate limits.
+FIELDS = ["external_id", "first_name", "email", "custom_attributes"]
 
 
-# print(f"JSON Body: {res.body()}")
-# print(f"Raw Body: {res.raw_body()}")
-# print(f"Is OK: {res.is_ok()}")
-# print(f"Status Code: {res.status_code()}")
-# print(f"Status: {res.status()}")
-# print(f"Return Headers: {res.return_headers()}")
-# print(f"Rate Limit: {res.rate_limit()}")
-# print(f"Rate Limit Remaining: {res.rate_limit_remaining()}")
-# print(f"Rate Limit Reset: {res.rate_limit_reset()}")
-# print(f"Error: {res.error()}")
-# print(f"Error Message: {res.error_message()}")
+def profile(args: argparse.Namespace) -> int:
+    """Fetches up to 50 profiles by external ID, or one by email."""
 
-# braze.documentation.export_users()
+    res = client().export_users.profile(
+        external_ids=args.external_id,
+        email_address=args.email,
+        fields_to_export=FIELDS,
+    )
+    if report(res):
+        return 1
+
+    # Braze lists IDs it couldn't find rather than failing the request.
+    for missing in res.body().get("invalid_user_ids", []):
+        print(f"No profile for: {missing}")
+    return 0
+
+
+def segment(args: argparse.Namespace) -> int:
+    """Starts an export of every user in a segment.
+
+    Braze builds the export in the background, then posts the file locations
+    to the callback endpoint (or to your workspace's cloud storage).
+    """
+
+    res = client().export_users.segment(
+        segment_id=args.segment_id,
+        fields_to_export=FIELDS,
+        callback_endpoint=args.callback_endpoint,
+    )
+    return report(res)
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    commands = parser.add_subparsers(dest="command", required=True)
+
+    p = commands.add_parser("profile", help=profile.__doc__)
+    user = p.add_mutually_exclusive_group(required=True)
+    user.add_argument("--external-id", action="append")
+    user.add_argument("--email")
+    p.set_defaults(run=profile)
+
+    p = commands.add_parser("segment", help=segment.__doc__.splitlines()[0])
+    p.add_argument("--segment-id", required=True)
+    p.add_argument("--callback-endpoint")
+    p.set_defaults(run=segment)
+
+    args = parser.parse_args(argv)
+    return args.run(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

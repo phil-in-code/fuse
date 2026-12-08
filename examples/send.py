@@ -1,58 +1,98 @@
-"""Examples: Send Endpoints."""
+"""Messaging: trigger a campaign or Canvas for a user.
+
+Usage:
+    python examples/send.py campaign --campaign-id ID --external-id user-123
+    python examples/send.py canvas --canvas-id ID --email ada@example.com \\
+        --property offer=spring
+
+The campaign or Canvas must use API-triggered delivery.
+"""
 
 from __future__ import annotations
 
-import os
+import argparse
+import sys
 
-from fuse import BrazeClient
-from fuse.core.handlers.response import BrazeResponse
-from fuse.utils import message
+from _common import client, report
 
-braze = BrazeClient(os.environ["API_KEY"], fast_json=True)
+from fuse.utils.message import recipient
 
-# (Supported) FUNCTION: [campaign, canvas]
 
-res: BrazeResponse | None = None
+def _recipient(args: argparse.Namespace, entry_key: str) -> dict:
+    """Builds the recipient, passing --property values to the message."""
 
-if os.environ["FUNCTION"] == "campaign":
-    recipients = message.recipient(
-        email=os.environ["EMAIL"],
-        trigger_properties={"type": "dummy_event", "value": "42"},
+    properties = dict(p.split("=", 1) for p in args.property)
+    return recipient(
+        external_id=args.external_id,
+        email=args.email,
+        # Only message users who already exist in Braze.
         send_to_existing_only=True,
+        **{entry_key: properties or None},
     )
+
+
+def campaign(args: argparse.Namespace) -> int:
+    """Triggers an API-triggered campaign."""
+
+    braze = client()
+
+    # A send ID groups sends for reporting with export_campaigns.send().
+    send_id = None
+    if args.with_send_id:
+        res = braze.send.create_id(args.campaign_id)
+        if report(res):
+            return 1
+        send_id = res.body()["send_id"]
 
     res = braze.send.campaign(
-        campaign_id=os.environ["CAMPAIGN_ID"],
-        recipients=[recipients],
+        campaign_id=args.campaign_id,
+        send_id=send_id,
+        recipients=[_recipient(args, "trigger_properties")],
+    )
+    return report(res)
+
+
+def canvas(args: argparse.Namespace) -> int:
+    """Triggers an API-triggered Canvas."""
+
+    res = client().send.canvas_message(
+        canvas_id=args.canvas_id,
+        recipients=[_recipient(args, "canvas_entry_properties")],
+    )
+    return report(res)
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    commands = parser.add_subparsers(dest="command", required=True)
+
+    for name, run, id_flag in (
+        ("campaign", campaign, "--campaign-id"),
+        ("canvas", canvas, "--canvas-id"),
+    ):
+        p = commands.add_parser(name, help=run.__doc__)
+        p.add_argument(id_flag, required=True)
+        user = p.add_mutually_exclusive_group(required=True)
+        user.add_argument("--external-id")
+        user.add_argument("--email")
+        p.add_argument(
+            "--property",
+            action="append",
+            default=[],
+            metavar="KEY=VALUE",
+            help="a property for the message's Liquid; repeatable",
+        )
+        p.set_defaults(run=run)
+
+    commands.choices["campaign"].add_argument(
+        "--with-send-id",
+        action="store_true",
+        help="create a send ID first, for send-level analytics",
     )
 
-if os.environ["FUNCTION"] == "canvas":
-    recipients = message.recipient(
-        email=os.environ["EMAIL"],
-        canvas_entry_properties={"type": "example_event", "value": "99"},
-        send_to_existing_only=True,
-    )
-
-    res = braze.send.canvas_message(
-        canvas_id=os.environ["CANVAS_ID"],
-        recipients=[recipients],
-    )
-
-if os.environ["FUNCTION"] and res:
-    print(f"Status Code: {res.status_code()}")
-    print(f"JSON Body: {res.body()}")
+    args = parser.parse_args(argv)
+    return args.run(args)
 
 
-# print(f"JSON Body: {res.body()}")
-# print(f"Raw Body: {res.raw_body()}")
-# print(f"Is OK: {res.is_ok()}")
-# print(f"Status Code: {res.status_code()}")
-# print(f"Status: {res.status()}")
-# print(f"Return Headers: {res.return_headers()}")
-# print(f"Rate Limit: {res.rate_limit()}")
-# print(f"Rate Limit Remaining: {res.rate_limit_remaining()}")
-# print(f"Rate Limit Reset: {res.rate_limit_reset()}")
-# print(f"Error: {res.error()}")
-# print(f"Error Message: {res.error_message()}")
-
-# braze.documentation.messages_send()
+if __name__ == "__main__":
+    sys.exit(main())
