@@ -5,7 +5,7 @@
 | **Build** | [![CI](https://github.com/phil-in-code/fuse/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/phil-in-code/fuse/actions/workflows/ci.yml) |
 | **Stack** | [![Python](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)](https://www.python.org/) [![requests](https://img.shields.io/badge/requests-2.32+-2C2C2C?logo=python&logoColor=white)](https://requests.readthedocs.io/) [![Braze](https://img.shields.io/badge/Braze-REST_API-212124)](https://www.braze.com/docs/api/basics) |
 | **Code quality** | [![Ruff](https://img.shields.io/badge/Ruff-linter_and_formatter-D7FF64?logo=ruff&logoColor=white)](https://docs.astral.sh/ruff/) [![Typed](https://img.shields.io/badge/typing-PEP_561-3776AB?logo=python&logoColor=white)](https://peps.python.org/pep-0561/) |
-| **Testing** | [![pytest](https://img.shields.io/badge/pytest-8.x-0A9EDC?logo=pytest&logoColor=white)](https://docs.pytest.org/) |
+| **Testing** | [![pytest](https://img.shields.io/badge/pytest-8.x-0A9EDC?logo=pytest&logoColor=white)](https://docs.pytest.org/) [![Coverage](https://img.shields.io/badge/coverage-%E2%89%A590%25-brightgreen)](https://github.com/phil-in-code/fuse/actions/workflows/ci.yml) |
 | **Tooling** | [![just](https://img.shields.io/badge/just-command_runner-2C2C2C?logo=just&logoColor=white)](https://github.com/casey/just) |
 | **License** | [![MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE) |
 
@@ -202,7 +202,7 @@ Every exception Fuse raises is a subclass of `fuse.core.errors.FuseError`:
 | Exception | Raised when |
 | --- | --- |
 | `BrazeClientError` | The HTTP request fails, for example a connection error or timeout. The original error is kept as `__cause__`. |
-| `MissingIdentifierError` | No user identifier is given. |
+| `MissingIdentifierError` | A user identifier is missing or incomplete, such as an alias name without a label. |
 | `MissingFieldError` | A required field is missing. |
 | `UnsupportedValueError` | A value isn't one Braze accepts (also a `ValueError`). |
 | `OutOfBoundsError` | A number is outside its allowed range (also a `ValueError`). |
@@ -256,7 +256,7 @@ each recipe needs:
 
 ```sh
 just            # list recipes
-just prepare    # format, lint and test, as CI does
+just prepare    # format, lint, and test with the coverage minimum, as CI does
 just test       # run the unit tests (arguments go to pytest)
 just coverage   # run the tests and report branch coverage
 just test-all   # run the tests on Python 3.11-3.13 with tox
@@ -266,7 +266,26 @@ just build      # build the package and check it with twine
 ```
 
 CI runs on every push to `main` and every pull request: Ruff lint and format checks, and the test
-suite on Python 3.11, 3.12 and 3.13 with a branch coverage report in each job's summary; CI fails if branch coverage drops below 90%.
+suite on Python 3.11, 3.12 and 3.13. Each test job adds a branch coverage table to its summary and
+fails if coverage drops below 90% (`fail_under` in `pyproject.toml`).
+
+### Writing tests
+
+Unit tests live in `tests/unit` and never call Braze. For an endpoint method, use the `client` and
+`sent` fixtures from `tests/unit/conftest.py`: `sent` records each request instead of sending it,
+with the JSON body decoded, so a test can check the path, HTTP method and payload:
+
+```python
+def test_create_id(client, sent):
+    client.send.create_id("c1")
+
+    (req,) = sent
+    assert (req.endpoint, req.method, req.data) == (
+        "sends/id/create",
+        "POST",
+        {"campaign_id": "c1"},
+    )
+```
 
 ## License
 
