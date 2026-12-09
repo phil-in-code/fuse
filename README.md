@@ -1,4 +1,7 @@
-# Fuse 🔥
+<p align="center">
+  <img src="docs/public/assets/fuse-banner.svg" width="100%"
+       alt="Fuse: the FUSE title in chrome lettering beside a green snake in welding goggles fusing a pipe, on a retro neon background">
+</p>
 
 | Category | Badges |
 | --- | --- |
@@ -39,7 +42,8 @@ With the optional [`orjson`](https://github.com/ijl/orjson) JSON backend:
 pip install "braze-fuse[json] @ git+https://github.com/phil-in-code/fuse.git"
 ```
 
-To pin a release, add its tag; the [changelog](CHANGELOG.md) lists each version's changes:
+To pin a release, add its tag. [Releases](https://github.com/phil-in-code/fuse/releases) lists the
+tags, and the [changelog](CHANGELOG.md) lists each version's changes:
 
 ```sh
 pip install "braze-fuse @ git+https://github.com/phil-in-code/fuse.git@vX.Y.Z"
