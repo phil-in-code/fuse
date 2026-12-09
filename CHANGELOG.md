@@ -8,6 +8,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). While the
 
 ## [Unreleased]
 
+### Changed
+
+- The package metadata declares its license as the SPDX expression `MIT` (PEP 639) instead of the
+  deprecated license table and classifier. Building from source needs setuptools 77 or later,
+  which pip installs automatically.
+
 ### Fixed
 
 - `BrazeResponse.body()` is typed as returning the parsed JSON, or `bytes` with `as_json=False`,
