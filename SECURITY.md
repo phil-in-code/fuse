@@ -6,12 +6,13 @@ covers how to report a vulnerability in Fuse and how to use it safely.
 ## Supported versions
 
 Fuse isn't published to PyPI; it's installed from this repository. Security fixes go to `main`
-only, so install or upgrade from the latest `main`.
+and are released as a new patch version (see [CHANGELOG.md](CHANGELOG.md)), so upgrade to the
+latest release.
 
 | Version | Supported |
 | --- | --- |
-| Latest `main` (currently 0.8.x) | ✅ |
-| Older commits and versions | ❌ |
+| The latest release (`v*` tag) and `main` | ✅ |
+| Older releases and commits | ❌ |
 
 ## Reporting a vulnerability
 

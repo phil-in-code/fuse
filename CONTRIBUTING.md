@@ -92,18 +92,43 @@ coverage run -m pytest && coverage report
    `feat/catalogs`.
 2. Keep each PR to one change. Unrelated fixes go in separate PRs.
 3. Add or update tests, and update the README, docstrings and `examples/` where they're affected.
-4. Run `just prepare` and fix anything it reports.
-5. Open the PR against `main` with:
+4. For a change users would notice, add an entry under `## [Unreleased]` in
+   [CHANGELOG.md](CHANGELOG.md), in the right section (`Added`, `Changed`, `Deprecated`,
+   `Removed`, `Fixed` or `Security`). Mark breaking changes **Breaking**. Tests, CI and
+   internal refactors don't need an entry.
+5. Run `just prepare` and fix anything it reports.
+6. Open the PR against `main` with:
    - **Summary**: what changed and why, with links to the Braze docs you relied on.
    - **Test plan**: the commands you ran and their results, and anything you couldn't test.
-6. CI must pass: Ruff, Pyright, and the tests on Python 3.11-3.13 with at least 90% branch
+7. CI must pass: Ruff, Pyright, and the tests on Python 3.11-3.13 with at least 90% branch
    coverage.
 
-Don't change `__version__`; the maintainer bumps it when releasing.
+Don't change `VERSION` or `__version__`, or add a version heading to the changelog; that happens
+when releasing.
 
 **Commit messages** follow [Conventional Commits](https://www.conventionalcommits.org/), with an
 optional scope: `feat(user_data): ...`, `fix: ...`, `test: ...`, `docs: ...`, `chore: ...`. The
 body explains what changed and why.
+
+## Releasing
+
+Maintainers only. Fuse uses [Semantic Versioning](https://semver.org/): while the major version is
+0, a minor release may break the API and a patch release doesn't. `VERSION` holds the version;
+`fuse.__version__` mirrors it, and releases are tagged `v<version>`.
+
+1. On an up-to-date `main`, check `## [Unreleased]` in `CHANGELOG.md` is complete.
+2. On a `chore/release-X.Y.Z` branch, run `just bump minor` (or `major`, `patch`, or an explicit
+   version such as `1.0.0-rc.1`). It updates `VERSION` and `fuse.__version__`, and moves the
+   Unreleased entries under a dated `## [X.Y.Z]` heading with a compare link.
+3. Review the diff, then commit and merge it as `chore: release X.Y.Z`.
+4. On the updated `main`, run `just tag`, which checks the files agree and creates an annotated
+   tag, then push it: `git push origin vX.Y.Z`.
+
+Pushing the tag runs the [Release workflow](.github/workflows/release.yml). It checks the tag
+matches `VERSION` and the changelog and is on `main`, runs the tests, builds the package and
+publishes a GitHub release with the changelog entry as its notes and the built files attached. A
+version with a pre-release suffix (`-rc.1`) is published as a pre-release. Nothing is uploaded to
+PyPI.
 
 ## Coding standards
 

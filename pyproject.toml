@@ -41,7 +41,8 @@ dependencies = [
 ]
 
 [tool.setuptools.dynamic]
-version = {attr = "fuse.__version__"}
+# VERSION is the single source of the release version (see CHANGELOG.md).
+version = {file = "VERSION"}
 
 [tool.setuptools.package-data]
 # Marks the package as typed (PEP 561) for type checkers.
@@ -69,7 +70,7 @@ skip_empty = true
 [tool.pyright]
 # Settings for `pyright` (CI and `just typecheck`); see
 # https://microsoft.github.io/pyright/#/configuration
-include = ["fuse", "tests"]
+include = ["fuse", "tests", "tools"]
 pythonVersion = "3.11"
 typeCheckingMode = "standard"
 # Fail on `# pyright: ignore` comments that no longer suppress anything.

@@ -39,6 +39,12 @@ With the optional [`orjson`](https://github.com/ijl/orjson) JSON backend:
 pip install "braze-fuse[json] @ git+https://github.com/phil-in-code/fuse.git"
 ```
 
+To pin a release, add its tag; the [changelog](CHANGELOG.md) lists each version's changes:
+
+```sh
+pip install "braze-fuse @ git+https://github.com/phil-in-code/fuse.git@vX.Y.Z"
+```
+
 Or from a clone of this repository:
 
 ```sh
@@ -48,6 +54,12 @@ python -m pip install .
 ### Requirements
 
 Python **3.11+**. CI tests Python 3.11, 3.12 and 3.13.
+
+### Versioning
+
+Fuse follows [Semantic Versioning](https://semver.org/). While the major version is 0, a minor
+release may include breaking changes; [CHANGELOG.md](CHANGELOG.md) marks them **Breaking**.
+Releases are tagged `v<version>` and published as GitHub releases.
 
 ## Usage
 

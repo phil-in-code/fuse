@@ -1,0 +1,147 @@
+# Changelog
+
+All notable changes to Fuse are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
+adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). While the major version is
+0, a minor release may include breaking changes; they're marked **Breaking** below.
+
+## [Unreleased]
+
+### Added
+
+- `BrazeClient` options `max_retries` and `session`. All endpoint groups share one pooled HTTP
+  session that retries rate-limited (429) requests, and server errors (5xx) for methods other
+  than `POST`, with exponential backoff.
+- `api_put` and `api_patch`; `api_delete` sends its data as a JSON body.
+- `user.track` accepts any number of events and purchases, identifies users by `user_alias` or
+  `braze_id` as well as `external_id`, `email` or `phone`, and supports `group_id` and
+  `skip_optional_event_processing`.
+- `user.track_batch` options `max_objects`, `group_id` and `skip_optional_event_processing`.
+- `user.track_bulk` for Braze's `/users/track/bulk` endpoint (limited beta).
+- `user.delete` by `user_aliases` or `braze_ids`.
+- `BrazeResponse.partial_errors()`, for objects Braze rejects in a `201` track response.
+- `FuseError`, the base class of every exception Fuse raises; request errors keep the original
+  exception as `__cause__`. Validation raises `OutOfBoundsError` and `UnsupportedValueError`,
+  which are also `ValueError`s.
+- A `py.typed` marker (PEP 561), so type checkers use Fuse's annotations.
+
+### Changed
+
+- **Breaking:** Fuse requires Python 3.11 or later.
+- **Breaking:** an unknown, empty or non-string `region` raises `ValueError`. It used to fall back
+  to `EU-02` silently, sending requests to the wrong instance.
+- **Breaking:** `fast_json`, `max_retries` and `session` are keyword-only, and an unknown option
+  raises `TypeError` instead of being ignored.
+- Endpoint groups are created on first use and share the client's settings and session.
+- `BrazeResponse.error_message()` returns Braze's error message, and the `rate_limit*()` methods
+  read Braze's rate-limit headers.
+- Requires `requests>=2.32.4,<3`.
+- Type annotations corrected: `Templates.list` takes integer `limit` and `offset`, and
+  `recipient(prioritization=...)` accepts a list of strings.
+
+### Removed
+
+- The unused `X-Braze-Bulk` header constant; Braze's bulk endpoint doesn't need the header.
+
+### Fixed
+
+- `user.track` payloads, batch limits and identifier handling.
+- The `US-10` instance URL.
+- Canvas exports send Braze's parameter names.
+- `Templates.list` sends `modified_before`.
+- `subscription.status` and `list_groups` accept email and phone together.
+- `export_users.profile` accepts a phone number on its own.
+- `recipient()` no longer sends `null` attributes.
+- Requests with `headers=None` no longer crash.
+- Client options reach every endpoint group.
+- `BrazeResponse.status()` omits a missing reason.
+- Error messages from `export_users.profile` and `recipient()` name the right arguments.
+
+## [0.8.4] - 2025-08-04
+
+### Fixed
+
+- `user.track` with `merge_objects` no longer replaces the attributes with the `_merge_objects`
+  flag; the flag is sent with the other shared fields.
+
+## [0.8.3] - 2025-07-30
+
+### Fixed
+
+- Requests use the standard `json` module when `fast_json` is off.
+
+## [0.8.2] - 2025-06-10
+
+### Added
+
+- `recipient()` accepts `canvas_entry_properties`.
+
+## [0.8.1] - 2025-06-09
+
+### Added
+
+- `recipient()` sends `external_user_id`.
+
+## [0.8.0] - 2025-05-23
+
+### Added
+
+- The `documentation` group, which prints links to the Braze docs.
+
+## [0.7.0] - 2025-05-23
+
+### Added
+
+- User data endpoints.
+
+## [0.6.0] - 2025-05-23
+
+### Added
+
+- Email template endpoints.
+
+## [0.5.0] - 2025-05-23
+
+### Added
+
+- Subscription group endpoints.
+
+## [0.4.0] - 2025-05-23
+
+### Added
+
+- Messaging endpoints: sending campaigns and Canvases, and scheduled broadcasts.
+
+## [0.3.0] - 2025-05-23
+
+### Added
+
+- Export endpoints.
+- Utilities for building recipients and formatting dates.
+
+## [0.2.0] - 2025-05-23
+
+### Added
+
+- Email list and address endpoints.
+
+## [0.1.0] - 2025-05-23
+
+### Added
+
+- The Fuse SDK for the Braze REST API.
+
+[unreleased]: https://github.com/phil-in-code/fuse/compare/d496467...HEAD
+[0.8.4]: https://github.com/phil-in-code/fuse/commit/d496467
+[0.8.3]: https://github.com/phil-in-code/fuse/commit/c3b0604
+[0.8.2]: https://github.com/phil-in-code/fuse/commit/062db52
+[0.8.1]: https://github.com/phil-in-code/fuse/commit/2a7d3ec
+[0.8.0]: https://github.com/phil-in-code/fuse/commit/5c5b5d7
+[0.7.0]: https://github.com/phil-in-code/fuse/commit/fa85dd5
+[0.6.0]: https://github.com/phil-in-code/fuse/commit/68fe5cd
+[0.5.0]: https://github.com/phil-in-code/fuse/commit/58df87d
+[0.4.0]: https://github.com/phil-in-code/fuse/commit/7ec709a
+[0.3.0]: https://github.com/phil-in-code/fuse/commit/6090e73
+[0.2.0]: https://github.com/phil-in-code/fuse/commit/2aea416
+[0.1.0]: https://github.com/phil-in-code/fuse/commit/cc180cc

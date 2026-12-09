@@ -41,6 +41,8 @@ CI.
 | `fuse/utils/` | `message.recipient()` and `moment` ISO 8601 helpers |
 | `tests/unit/` | Unit tests; `conftest.py` has the `client` and `sent` fixtures |
 | `examples/` | Runnable scripts using `BRAZE_API_KEY` and `BRAZE_REGION` |
+| `tools/release.py` | Release helper behind `just bump`, `just release-check`, `just tag` |
+| `VERSION`, `CHANGELOG.md` | The release version (SemVer) and the Keep a Changelog history |
 
 ## How a request flows
 
@@ -52,6 +54,14 @@ raise, only transport failures do (`BrazeClientError`).
 
 Retries (`_BrazeRetry`): idempotent methods retry on 429 and 5xx; `POST` retries only on 429,
 because a 5xx may follow a partial write such as a message already sent. Don't widen this.
+
+## Versions and releases
+
+`VERSION` is the single source of the version; `fuse.__version__` mirrors it and a test checks they
+match. User-facing changes get an entry under `## [Unreleased]` in `CHANGELOG.md` in the same PR.
+Never edit `VERSION`, `__version__` or add a version heading by hand, and never create or push tags:
+releasing (`just bump`, then `just tag`) is the maintainer's call. See "Releasing" in
+`CONTRIBUTING.md`.
 
 ## Constraints
 

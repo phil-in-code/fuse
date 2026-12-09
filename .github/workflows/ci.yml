@@ -17,8 +17,8 @@ jobs:
         with:
           python-version: "3.13"
       - run: pip install "ruff==0.16.*"
-      - run: ruff check fuse tests
-      - run: ruff format --check fuse tests
+      - run: ruff check fuse tests tools
+      - run: ruff format --check fuse tests tools
 
   typecheck:
     runs-on: ubuntu-latest
