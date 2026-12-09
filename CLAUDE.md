@@ -1,0 +1,62 @@
+# CLAUDE.md
+
+Fuse (`braze-fuse`) is a Python SDK for the Braze REST API. Read `README.md` for what it does and
+how it's used; this file covers how to work on it. Topic rules live in `.claude/rules/`.
+
+## Commands
+
+Use `just` (it creates `.venv` and installs what each recipe needs):
+
+```sh
+just prepare         # format, lint, and test with the coverage minimum; run before every commit
+just test            # pytest; arguments pass through, e.g. just test -k track
+just test-one NAME   # one test by name
+just coverage        # tests + branch coverage report (fails below 90%)
+just lint            # ruff check fuse tests
+just format          # ruff format fuse tests
+just test-all        # tox: Python 3.11, 3.12 and 3.13
+just typecheck       # pyright; not clean yet, so not part of prepare
+```
+
+Without `just`: `ruff check fuse tests`, `ruff format fuse tests`, `pytest`,
+`coverage run -m pytest && coverage report`.
+
+CI (`.github/workflows/ci.yml`) runs Ruff on `fuse tests` and the tests under coverage on 3.11-3.13,
+failing below 90% branch coverage (`fail_under` in `pyproject.toml`). `examples/` isn't linted in
+CI.
+
+## Layout
+
+| Path | What's there |
+| --- | --- |
+| `fuse/__init__.py` | `BrazeClient`: maps the region code to a URL and exposes each endpoint group as a `cached_property` |
+| `fuse/core/client.py` | `ClientCore`: `api_get/post/put/patch/delete`, headers, JSON (`json` or `orjson` with `fast_json`) |
+| `fuse/core/http_client.py` | `_http_request`, `create_session` and the retry policy |
+| `fuse/core/handlers/response.py` | `BrazeResponse`, returned by every method |
+| `fuse/core/model.py`, `fuse/settings.py` | Defaults (timeout, region, headers) and region code to URL mapping |
+| `fuse/endpoints/*.py` | One module per Braze endpoint group; each class subclasses `ClientCore` |
+| `fuse/endpoints/handlers/` | `exceptions.py` (all subclass `FuseError`) and `validation.py` helpers |
+| `fuse/endpoints/models/common.py` | `RequestFields` (wire field names) and `Prioritization` |
+| `fuse/utils/` | `message.recipient()` and `moment` ISO 8601 helpers |
+| `tests/unit/` | Unit tests; `conftest.py` has the `client` and `sent` fixtures |
+| `examples/` | Runnable scripts using `BRAZE_API_KEY` and `BRAZE_REGION` |
+
+## How a request flows
+
+`braze.user.track(...)` validates its arguments and raises a `FuseError` subclass before anything
+is sent, builds a payload from `RequestFields` names, and calls `self.api_post(path, data)`.
+`ClientCore` adds the bearer token and JSON headers and sends through the client's shared
+`requests.Session`. The result is wrapped in a `BrazeResponse`; an HTTP error from Braze does not
+raise, only transport failures do (`BrazeClientError`).
+
+Retries (`_BrazeRetry`): idempotent methods retry on 429 and 5xx; `POST` retries only on 429,
+because a 5xx may follow a partial write such as a message already sent. Don't widen this.
+
+## Constraints
+
+- Python 3.11+ (`requires-python = ">=3.11"`); Ruff with line length 79 and the `UP` rules.
+- One runtime dependency, `requests`. `orjson` is optional (`[json]` extra). Don't add
+  dependencies without asking.
+- The package isn't on PyPI; it installs from GitHub. Never upload it anywhere.
+- Braze's documentation is the source of truth for paths, field names and limits. Check the
+  endpoint's page before changing a payload, and link it in the docstring.
