@@ -6,17 +6,27 @@ Usage:
 
 from __future__ import annotations
 
+import argparse
 import os
 import sys
 
 from fuse import BrazeClient
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    # No options; parsing gives the script a --help.
+    argparse.ArgumentParser(
+        description=(__doc__ or "").partition("\n")[0],
+        epilog="Reads BRAZE_API_KEY and BRAZE_REGION (default EU-02).",
+    ).parse_args(argv)
+
+    api_key = os.environ.get("BRAZE_API_KEY")
+    if not api_key:
+        sys.exit("Set BRAZE_API_KEY to a Braze REST API key.")
+
     # The region is the code of the Braze instance your workspace is on.
     braze = BrazeClient(
-        os.environ["BRAZE_API_KEY"],
-        region=os.environ.get("BRAZE_REGION", "EU-02"),
+        api_key, region=os.environ.get("BRAZE_REGION", "EU-02")
     )
 
     # Endpoint groups follow the Braze docs: here, Export > Campaigns.
