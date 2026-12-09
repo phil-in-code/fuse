@@ -13,7 +13,7 @@ request needs. It's short because the SDK is small; please read it before openin
 | Change existing behaviour or a public signature | Open an issue first. Callers depend on the current API. |
 | Add a dependency | Open an issue first (see [Dependencies](#dependencies)). |
 | Ask a question or report a problem | Open an [issue](https://github.com/phil-in-code/fuse/issues). |
-| Report a security problem | Don't open an issue. Contact the maintainer, [phil-in-code](https://github.com/phil-in-code), privately. |
+| Report a security problem | Don't open an issue. Follow [SECURITY.md](SECURITY.md). |
 
 ## Guiding principles
 

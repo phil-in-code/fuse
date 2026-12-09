@@ -288,7 +288,8 @@ def test_create_id(client, sent):
     )
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for how to propose changes and what a pull request needs.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for how to propose changes and what a pull request needs,
+and [SECURITY.md](SECURITY.md) to report a vulnerability.
 
 ## License
 
