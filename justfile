@@ -78,7 +78,8 @@ install-dev-deps: (install "-r" "requirements-dev.txt")
 install-test-deps: (install "pytest==8.*" "coverage==7.*" "orjson==3.10.*")
 
 # install dependencies to build the package
-install-build-deps: (install "build" "twine")
+# twine 6.1+ reads the Metadata 2.4 License-Expression field
+install-build-deps: (install "build" "twine>=6.1")
 
 _install-all: install-dev-deps install-test-deps install-build-deps
 

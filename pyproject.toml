@@ -1,6 +1,7 @@
 [build-system]
 # Minimum requirements for the build system to execute.
-requires = ["setuptools>=61.0"]
+# 77+ supports SPDX license expressions (PEP 639).
+requires = ["setuptools>=77.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -11,7 +12,8 @@ readme = "README.md"
 authors = [
   { name="Phil Davies", email="phil.in.code@gmail.com" },
 ]
-license = {file = 'LICENSE'}
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.11"
 
 keywords = [
@@ -28,7 +30,6 @@ classifiers = [
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
-    "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
     "Topic :: Internet :: WWW/HTTP",
     "Topic :: Software Development :: Libraries :: Python Modules",
