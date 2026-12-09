@@ -10,6 +10,8 @@ https://www.braze.com/docs/api/endpoints/email
 
 from __future__ import annotations
 
+from typing import Any
+
 from fuse.core.client import ClientCore
 from fuse.core.handlers.response import BrazeResponse
 from fuse.endpoints.handlers.exceptions import MissingIdentifierError
@@ -55,7 +57,7 @@ class Email(ClientCore):
             are provided.
         """
 
-        data = {}
+        data: dict[str, Any] = {}
 
         if not any([email, phone]):
             raise MissingIdentifierError("one of `email` or `phone` required")
@@ -94,7 +96,7 @@ class Email(ClientCore):
         :return: An instance of `BrazeResponse` containing the results of the query.
         """
 
-        data = {}
+        data: dict[str, Any] = {}
 
         if not any([email, start_date, end_date]):
             raise MissingIdentifierError(
@@ -139,7 +141,7 @@ class Email(ClientCore):
         :rtype: BrazeResponse
         """
 
-        data = {}
+        data: dict[str, Any] = {}
 
         if not any([email, phone]):
             raise MissingIdentifierError("requires one of `email` or `phone`")
@@ -179,7 +181,7 @@ class Email(ClientCore):
         :return: A BrazeResponse object containing the fetched unsubscribe records.
         """
 
-        data = {}
+        data: dict[str, Any] = {}
 
         if not any([email, start_date, end_date]):
             raise MissingIdentifierError(
@@ -229,7 +231,7 @@ class Email(ClientCore):
         :rtype: BrazeResponse
         """
 
-        data = {
+        data: dict[str, Any] = {
             RequestFields.User.email: email,
             RequestFields.Email.subscription_state: subscription_state,
         }
@@ -249,7 +251,7 @@ class Email(ClientCore):
         :rtype: BrazeResponse
         """
 
-        data = {RequestFields.User.email: email}
+        data: dict[str, Any] = {RequestFields.User.email: email}
 
         return self.api_post("email/bounce/remove", data)
 
@@ -269,7 +271,7 @@ class Email(ClientCore):
         :rtype: BrazeResponse
         """
 
-        data = {RequestFields.User.email: email}
+        data: dict[str, Any] = {RequestFields.User.email: email}
 
         return self.api_post("email/spam/remove", data)
 
@@ -291,7 +293,7 @@ class Email(ClientCore):
         :rtype: BrazeResponse
         """
 
-        data = {RequestFields.User.email: email}
+        data: dict[str, Any] = {RequestFields.User.email: email}
 
         return self.api_post("email/blocklist", data)
 
@@ -309,6 +311,6 @@ class Email(ClientCore):
         :rtype: BrazeResponse
         """
 
-        data = {RequestFields.User.email: email}
+        data: dict[str, Any] = {RequestFields.User.email: email}
 
         return self.api_post("email/blacklist", data)

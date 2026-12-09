@@ -103,7 +103,7 @@ class ClientCore:
             fast_json=self.fast_json,
         )
 
-    def _default_headers(self, headers: dict):
+    def _default_headers(self, headers: dict | None) -> dict:
         """Prepares and returns the default HTTP headers for a request. This includes
         the mandatory headers required for the proper authentication and content
         type.
@@ -113,7 +113,7 @@ class ClientCore:
 
         :param headers: Optional. A dictionary containing additional headers to
             include or override default headers in the request.
-        :type headers: dict
+        :type headers: dict, optional
         :return: A dictionary containing the final set of HTTP headers for the
             request, combining default headers with the additional headers provided.
         :rtype: dict

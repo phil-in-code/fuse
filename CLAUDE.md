@@ -8,21 +8,21 @@ how it's used; this file covers how to work on it. Topic rules live in `.claude/
 Use `just` (it creates `.venv` and installs what each recipe needs):
 
 ```sh
-just prepare         # format, lint, and test with the coverage minimum; run before every commit
+just prepare         # format, lint, typecheck, and test with the coverage minimum; run before every commit
 just test            # pytest; arguments pass through, e.g. just test -k track
 just test-one NAME   # one test by name
 just coverage        # tests + branch coverage report (fails below 90%)
 just lint            # ruff check fuse tests
 just format          # ruff format fuse tests
 just test-all        # tox: Python 3.11, 3.12 and 3.13
-just typecheck       # pyright; not clean yet, so not part of prepare
+just typecheck       # pyright on fuse and tests (settings in pyproject.toml)
 ```
 
-Without `just`: `ruff check fuse tests`, `ruff format fuse tests`, `pytest`,
+Without `just`: `ruff check fuse tests`, `ruff format fuse tests`, `pyright`, `pytest`,
 `coverage run -m pytest && coverage report`.
 
-CI (`.github/workflows/ci.yml`) runs Ruff on `fuse tests` and the tests under coverage on 3.11-3.13,
-failing below 90% branch coverage (`fail_under` in `pyproject.toml`). `examples/` isn't linted in
+CI (`.github/workflows/ci.yml`) runs Ruff and Pyright on `fuse tests`, and the tests under coverage
+on 3.11-3.13, failing below 90% branch coverage (`fail_under` in `pyproject.toml`). `examples/` isn't linted in
 CI.
 
 ## Layout

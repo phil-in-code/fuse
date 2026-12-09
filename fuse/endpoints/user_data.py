@@ -11,6 +11,7 @@ https://www.braze.com/docs/api/endpoints/user_data
 from __future__ import annotations
 
 import re
+from typing import Any
 
 from fuse.core.client import ClientCore
 from fuse.core.handlers.response import BrazeResponse
@@ -121,7 +122,7 @@ def _batch_data(
     """Builds the attributes, events and purchases arrays of a request,
     requiring at least one object."""
 
-    data = {
+    data: dict[str, Any] = {
         name: _object_list(objects, name)
         for name, objects in (
             (RequestFields.User.attributes, attributes),
@@ -348,7 +349,7 @@ class UserData(ClientCore):
 
         # Shared by every object: the identifier, and whether profiles may be
         # created. Omitted, Braze creates a profile for an unknown user.
-        default = dict(identifier)
+        default: dict[str, Any] = dict(identifier)
         if update_existing_only:
             default["_update_existing_only"] = True
 
@@ -609,7 +610,7 @@ class UserData(ClientCore):
         :rtype: BrazeResponse
         """
 
-        data = {
+        data: dict[str, Any] = {
             "merge_updates": [
                 {
                     "identifier_to_merge": {
@@ -652,7 +653,7 @@ class UserData(ClientCore):
         :return: A BrazeResponse object containing the API response data and status.
         """
 
-        data = {
+        data: dict[str, Any] = {
             RequestFields.User.attributes: [
                 {
                     "_update_existing_only": False,
@@ -681,7 +682,7 @@ class UserData(ClientCore):
         :return: A BrazeResponse object containing the result of the API call.
         """
 
-        data = {
+        data: dict[str, Any] = {
             "aliases_to_identify": [
                 {
                     RequestFields.User.external_id: external_id,

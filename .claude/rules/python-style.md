@@ -16,4 +16,8 @@ paths:
 - Use timezone-aware datetimes (`datetime.now(UTC)`), not `datetime.now()` or `date.today()`.
 - Raise exceptions from `fuse.endpoints.handlers.exceptions` (all subclass `FuseError`); a value
   error should also subclass `ValueError`, as `OutOfBoundsError` does. Chain with `from e`.
+- Code must pass `pyright` (standard mode). Annotate payload dicts as `dict[str, Any]` so mixed
+  value types type-check. Fix a type error rather than silence it; when an ignore is unavoidable
+  (e.g. a test that passes a wrong argument on purpose), use
+  `# pyright: ignore[<rule>]` with a comment saying why.
 - Keep `__all__` in `fuse/__init__.py` in step with the public API.

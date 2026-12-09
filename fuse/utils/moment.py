@@ -83,15 +83,15 @@ def iso8601_timestamp_days_ago(days_ago: int) -> str:
     )
 
 
-def iso8601_timestamp_from_epoch(dt: int) -> str:
+def iso8601_timestamp_from_epoch(dt: int | str) -> str:
     """Converts a Unix epoch time to an ISO 8601 formatted timestamp.
 
     This function takes a Unix epoch time (expressed as the number of seconds since
     January 1, 1970) and converts it to a string representation in ISO 8601 format.
     The resulting string includes timezone information and excludes microseconds.
 
-    :param dt: A Unix epoch time as an integer.
-    :type dt: int
+    :param dt: A Unix epoch time in seconds, as an integer or numeric string.
+    :type dt: int | str
     :return: An ISO 8601 formatted timestamp string corresponding to the input epoch time.
     :rtype: str
     """

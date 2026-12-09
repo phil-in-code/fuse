@@ -6,7 +6,7 @@ Provides handler classes and methods for interacting with Braze API responses.
 from __future__ import annotations
 
 import json
-from typing import Any
+from typing import Any, Literal
 
 from requests import Response
 from requests.structures import CaseInsensitiveDict
@@ -103,7 +103,7 @@ class BrazeResponse:
         else:
             return self.response.content
 
-    def raw_body(self) -> Response.content:
+    def raw_body(self) -> bytes:
         """Retrieves the raw string content of the HTTP response.
 
         This method accesses the `content` attribute of the `Response` object
@@ -176,7 +176,7 @@ class BrazeResponse:
 
         return str(self.response.status_code)
 
-    def error(self) -> bool | Any:
+    def error(self) -> BrazeResponseError | Literal[False]:
         """Determines the error state based on the response and returns an error object
         if applicable.
 
@@ -188,7 +188,7 @@ class BrazeResponse:
         an error from `_json_error`, or, in its absence, uses the current status code
         and error message to construct an error object.
 
-        :rtype: bool | BrazeResponseError
+        :rtype: BrazeResponseError | Literal[False]
         :return: Returns `False` if there is no error. Otherwise, it returns a
             `BrazeResponseError` instance containing the status code and error
             message.
