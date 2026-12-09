@@ -9,6 +9,8 @@ https://www.braze.com/docs/api/endpoints/templates
 
 from __future__ import annotations
 
+from typing import Any
+
 from fuse.core.client import ClientCore
 from fuse.core.handlers.response import BrazeResponse
 from fuse.endpoints.models.common import RequestFields
@@ -33,8 +35,8 @@ class Templates(ClientCore):
         self,
         modified_after: str | None = None,
         modified_before: str | None = None,
-        limit: str | None = None,
-        offset: str | None = None,
+        limit: int | None = None,
+        offset: int | None = None,
     ) -> BrazeResponse:
         """Fetches a list of email templates based on the provided filters.
 
@@ -45,15 +47,15 @@ class Templates(ClientCore):
             filtering templates that were modified after this time.
         :param modified_before: A string in ISO 8601 format specifying the end date-time for
             filtering templates that were modified before this time.
-        :param limit: A string representing the maximum number of email templates to retrieve
+        :param limit: The maximum number of email templates to retrieve
             in a single request, for pagination purposes.
-        :param offset: A string representing the number of email templates to skip, for
+        :param offset: The number of email templates to skip, for
             pagination purposes.
         :return: An instance of `BrazeResponse` object containing the result of the API
             request.
         """
 
-        data = {}
+        data: dict[str, Any] = {}
 
         if modified_after:
             data.update(
@@ -91,6 +93,8 @@ class Templates(ClientCore):
         :rtype: BrazeResponse
         """
 
-        data = {RequestFields.Template.email_template_id: template_id}
+        data: dict[str, Any] = {
+            RequestFields.Template.email_template_id: template_id
+        }
 
         return self.api_get("templates/email/info", data)

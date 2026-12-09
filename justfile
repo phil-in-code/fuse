@@ -11,8 +11,8 @@ SRC := "fuse tests"
 _default:
     just --list --unsorted
 
-# ⭐ run format, lint, and tests with the coverage minimum, as CI does
-prepare: format lint coverage
+# ⭐ run format, lint, type checks, and tests with the coverage minimum, as CI does
+prepare: format lint typecheck coverage
 
 # ⭐ run all unit tests
 [positional-arguments]
@@ -45,10 +45,10 @@ lint: install-dev-deps
 lint-fix: install-dev-deps
     ruff check --fix {{ SRC }}
 
-# verify types using current python version (not yet clean, so not in `prepare`)
-typecheck: install-dev-deps
+# ⭐ check types with pyright (settings in pyproject.toml)
+typecheck: install-dev-deps install-test-deps
     # suppress version update warnings
-    PYRIGHT_PYTHON_IGNORE_WARNINGS=1 pyright fuse
+    PYRIGHT_PYTHON_IGNORE_WARNINGS=1 pyright
 
 # ⭐ format all code
 format: install-dev-deps

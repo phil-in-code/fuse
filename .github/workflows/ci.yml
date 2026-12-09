@@ -20,6 +20,20 @@ jobs:
       - run: ruff check fuse tests
       - run: ruff format --check fuse tests
 
+  typecheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      # Pyright resolves imports from the installed packages, so install
+      # the package (with orjson), pytest and pyright together.
+      - run: pip install -e ".[json]" "pytest==8.*" "pyright==1.1.*"
+      - run: pyright
+        env:
+          PYRIGHT_PYTHON_IGNORE_WARNINGS: "1"
+
   test:
     runs-on: ubuntu-latest
     strategy:

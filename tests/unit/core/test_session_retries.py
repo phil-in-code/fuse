@@ -26,7 +26,7 @@ class _Handler(BaseHTTPRequestHandler):
 
     do_GET = do_POST = _respond
 
-    def log_message(self, *args) -> None:
+    def log_message(self, format: str, *args: object) -> None:
         pass
 
 

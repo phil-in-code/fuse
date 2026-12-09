@@ -4,7 +4,7 @@
 | --- | --- |
 | **Build** | [![CI](https://github.com/phil-in-code/fuse/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/phil-in-code/fuse/actions/workflows/ci.yml) |
 | **Stack** | [![Python](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)](https://www.python.org/) [![requests](https://img.shields.io/badge/requests-2.32+-2C2C2C?logo=python&logoColor=white)](https://requests.readthedocs.io/) [![Braze](https://img.shields.io/badge/Braze-REST_API-212124)](https://www.braze.com/docs/api/basics) |
-| **Code quality** | [![Ruff](https://img.shields.io/badge/Ruff-linter_and_formatter-D7FF64?logo=ruff&logoColor=white)](https://docs.astral.sh/ruff/) [![Typed](https://img.shields.io/badge/typing-PEP_561-3776AB?logo=python&logoColor=white)](https://peps.python.org/pep-0561/) |
+| **Code quality** | [![Ruff](https://img.shields.io/badge/Ruff-linter_and_formatter-D7FF64?logo=ruff&logoColor=white)](https://docs.astral.sh/ruff/) [![Typed](https://img.shields.io/badge/typing-PEP_561-3776AB?logo=python&logoColor=white)](https://peps.python.org/pep-0561/) [![Pyright](https://img.shields.io/badge/types-Pyright-3776AB)](https://github.com/microsoft/pyright) |
 | **Testing** | [![pytest](https://img.shields.io/badge/pytest-8.x-0A9EDC?logo=pytest&logoColor=white)](https://docs.pytest.org/) [![Coverage](https://img.shields.io/badge/coverage-%E2%89%A590%25-brightgreen)](https://github.com/phil-in-code/fuse/actions/workflows/ci.yml) |
 | **Tooling** | [![just](https://img.shields.io/badge/just-command_runner-2C2C2C?logo=just&logoColor=white)](https://github.com/casey/just) |
 | **License** | [![MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE) |
@@ -256,17 +256,18 @@ each recipe needs:
 
 ```sh
 just            # list recipes
-just prepare    # format, lint, and test with the coverage minimum, as CI does
+just prepare    # format, lint, typecheck, and test with the coverage minimum, as CI does
 just test       # run the unit tests (arguments go to pytest)
 just coverage   # run the tests and report branch coverage
 just test-all   # run the tests on Python 3.11-3.13 with tox
 just lint       # ruff check
+just typecheck  # pyright type checks
 just format     # ruff format
 just build      # build the package and check it with twine
 ```
 
-CI runs on every push to `main` and every pull request: Ruff lint and format checks, and the test
-suite on Python 3.11, 3.12 and 3.13. Each test job adds a branch coverage table to its summary and
+CI runs on every push to `main` and every pull request: Ruff lint and format checks, Pyright type
+checks, and the test suite on Python 3.11, 3.12 and 3.13. Each test job adds a branch coverage table to its summary and
 fails if coverage drops below 90% (`fail_under` in `pyproject.toml`).
 
 ### Writing tests

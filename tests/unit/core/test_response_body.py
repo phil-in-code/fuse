@@ -41,7 +41,9 @@ def test_fast_json_reports_parse_errors() -> None:
     res = BrazeResponse(_response(502, b"<html>"), fast_json=True)
 
     assert res.is_ok() is False
-    assert res.error().code == 502
+    err = res.error()
+    assert isinstance(err, BrazeResponseError)
+    assert err.code == 502
 
 
 def test_is_ok_accepts_another_status_prefix() -> None:
@@ -70,7 +72,9 @@ def test_error_message(body: bytes, message: str) -> None:
     res = BrazeResponse(_response(400, body))
 
     assert res.error_message() == message
-    assert res.error().message == message
+    err = res.error()
+    assert isinstance(err, BrazeResponseError)
+    assert err.message == message
 
 
 def test_error_repr() -> None:

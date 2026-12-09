@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import requests
 
-from fuse.core.handlers.response import BrazeResponse
+from fuse.core.handlers.response import BrazeResponse, BrazeResponseError
 
 
 def _response(status: int, body: bytes, headers: dict | None = None):
@@ -16,6 +16,7 @@ def _response(status: int, body: bytes, headers: dict | None = None):
 def test_error_returns_message_from_json_body() -> None:
     err = BrazeResponse(_response(400, b'{"message": "bad request"}')).error()
 
+    assert isinstance(err, BrazeResponseError)
     assert err.code == 400
     assert err.message == "bad request"
 
@@ -23,6 +24,7 @@ def test_error_returns_message_from_json_body() -> None:
 def test_error_returns_parse_error_for_non_json_body() -> None:
     err = BrazeResponse(_response(502, b"<html>")).error()
 
+    assert isinstance(err, BrazeResponseError)
     assert err.code == 502
     assert "Expecting value" in err.message
 

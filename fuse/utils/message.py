@@ -5,6 +5,9 @@ Helper functions for working with the Braze Message API.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+from typing import Any
+
 from fuse.endpoints.handlers.exceptions import MissingIdentifierError
 from fuse.endpoints.models.common import Prioritization, RequestFields
 
@@ -14,7 +17,7 @@ def recipient(
     email: str | None = None,
     alias_name: str | None = None,
     alias_label: str | None = None,
-    prioritization: list[Prioritization] | None = None,
+    prioritization: Sequence[str] | None = None,
     trigger_properties: dict | None = None,
     canvas_entry_properties: dict | None = None,
     send_to_existing_only: bool = True,
@@ -39,9 +42,9 @@ def recipient(
         `alias_label`.
     :param alias_label: The alias label for the recipient, used in conjunction
         with `alias_name`.
-    :param prioritization: A list of prioritization strategies for interacting with
-        the recipient. Defaults to `most_recently_updated` if `email` is provided
-        but no prioritization is explicitly set.
+    :param prioritization: Prioritization values (strings or
+        :class:`Prioritization` members) for an email recipient. Defaults to
+        `most_recently_updated` when `email` is given without one.
     :param trigger_properties: A dictionary defining optional trigger property
         overrides.
     :param canvas_entry_properties: Optional dictionary of properties to override
@@ -56,7 +59,7 @@ def recipient(
         are provided, or if `alias_name` and `alias_label` are not properly paired.
     """
 
-    data = {}
+    data: dict[str, Any] = {}
 
     if not any([external_id, email]):
         raise MissingIdentifierError(
@@ -73,8 +76,10 @@ def recipient(
             data.update({RequestFields.User.email: email})
 
         if not prioritization:
-            prioritization = [str(Prioritization.most_recently_updated)]
-        data.update({RequestFields.UserData.prioritization: prioritization})
+            prioritization = [Prioritization.most_recently_updated.value]
+        data.update(
+            {RequestFields.UserData.prioritization: list(prioritization)}
+        )
 
     if alias_name and alias_label:
         data.update(

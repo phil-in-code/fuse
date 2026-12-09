@@ -10,7 +10,8 @@ from fuse.core.client import ClientCore
 
 def test_unknown_option_raises() -> None:
     with pytest.raises(TypeError):
-        BrazeClient("key", region="US-01", fast_jsn=True)
+        # A misspelt option must fail, so the type checker flags it too.
+        BrazeClient("key", region="US-01", fast_jsn=True)  # pyright: ignore[reportCallIssue]
 
 
 @mock.patch.dict(sys.modules, {"orjson": None})

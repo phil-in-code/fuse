@@ -10,6 +10,8 @@ https://www.braze.com/docs/api/endpoints/subscription_groups
 
 from __future__ import annotations
 
+from typing import Any
+
 from fuse.core.client import ClientCore
 from fuse.core.handlers.response import BrazeResponse
 from fuse.endpoints.models.common import RequestFields
@@ -45,7 +47,7 @@ class SubscriptionGroups(ClientCore):
             the API, representing the subscription status of the user.
         """
 
-        data = {
+        data: dict[str, Any] = {
             RequestFields.SubscriptionGroup.subscription_group_id: subscription_group_id,
             RequestFields.User.external_id: external_id,
         }
@@ -93,7 +95,7 @@ class SubscriptionGroups(ClientCore):
         :rtype: BrazeResponse
         """
 
-        data = {RequestFields.User.external_id: external_id}
+        data: dict[str, Any] = {RequestFields.User.external_id: external_id}
 
         if email:
             data.pop(RequestFields.User.external_id, None)

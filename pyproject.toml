@@ -66,6 +66,15 @@ fail_under = 90
 show_missing = true
 skip_empty = true
 
+[tool.pyright]
+# Settings for `pyright` (CI and `just typecheck`); see
+# https://microsoft.github.io/pyright/#/configuration
+include = ["fuse", "tests"]
+pythonVersion = "3.11"
+typeCheckingMode = "standard"
+# Fail on `# pyright: ignore` comments that no longer suppress anything.
+reportUnnecessaryTypeIgnoreComment = "error"
+
 [tool.ruff]
 line-length = 79
 target-version = "py311"

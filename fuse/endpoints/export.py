@@ -10,6 +10,8 @@ https://www.braze.com/docs/api/endpoints/export
 
 from __future__ import annotations
 
+from typing import Any
+
 from fuse.core.client import ClientCore
 from fuse.core.handlers.response import BrazeResponse
 from fuse.endpoints.handlers.exceptions import (
@@ -51,7 +53,7 @@ class Export(ClientCore):
         :rtype: BrazeResponse
         """
 
-        data = {key: _id}
+        data: dict[str, Any] = {key: _id}
 
         return self.api_get(endpoint, data)
 
@@ -99,7 +101,7 @@ class Campaigns(ClientCore):
         if days < 1:
             raise CampaignExportError("length of days is less than min: 1")
 
-        data = {
+        data: dict[str, Any] = {
             RequestFields.Message.campaign_id: campaign_id,
             RequestFields.Export.length: days,
         }
@@ -123,7 +125,7 @@ class Campaigns(ClientCore):
         :rtype: BrazeResponse
         """
 
-        data = {RequestFields.Message.campaign_id: campaign_id}
+        data: dict[str, Any] = {RequestFields.Message.campaign_id: campaign_id}
 
         return self.api_get("campaigns/details", data)
 
@@ -149,7 +151,7 @@ class Campaigns(ClientCore):
         :rtype: BrazeResponse
         """
 
-        data = {}
+        data: dict[str, Any] = {}
 
         if page:
             data.update({RequestFields.Filter.page: page})
@@ -194,7 +196,7 @@ class Campaigns(ClientCore):
         if days < 1:
             raise CampaignExportError("length of days is less than min: 1")
 
-        data = {
+        data: dict[str, Any] = {
             RequestFields.Message.campaign_id: campaign_id,
             RequestFields.Message.send_id: send_id,
             RequestFields.Export.length: days,
@@ -262,7 +264,7 @@ class Canvas(ClientCore):
         :raises CanvasExportError: If `days` is larger than 14 or less than 1.
         """
 
-        data = {
+        data: dict[str, Any] = {
             RequestFields.Canvas.canvas_id: canvas_id,
             RequestFields.Export.starting_at: start_date,
             RequestFields.Export.ending_at: end_date,
@@ -313,7 +315,7 @@ class Canvas(ClientCore):
         :rtype: BrazeResponse
         """
 
-        data = {RequestFields.Canvas.canvas_id: canvas_id}
+        data: dict[str, Any] = {RequestFields.Canvas.canvas_id: canvas_id}
 
         return self.api_get("canvas/details", data)
 
@@ -343,7 +345,7 @@ class Canvas(ClientCore):
             metadata.
         """
 
-        data = {}
+        data: dict[str, Any] = {}
 
         if page:
             data.update({RequestFields.Filter.page: page})
@@ -391,7 +393,7 @@ class CustomEvents(ClientCore):
         :rtype: BrazeResponse
         """
 
-        data = {}
+        data: dict[str, Any] = {}
 
         if page:
             data = {RequestFields.Filter.page: page}
@@ -435,7 +437,7 @@ class CustomEvents(ClientCore):
         :rtype: BrazeResponse
         """
 
-        data = {
+        data: dict[str, Any] = {
             RequestFields.CustomEvent.event: event,
             RequestFields.Export.length: days,
         }
@@ -494,7 +496,7 @@ class KPIs(ClientCore):
         :rtype: BrazeResponse
         """
 
-        data = {RequestFields.Export.length: days}
+        data: dict[str, Any] = {RequestFields.Export.length: days}
 
         if end_date:
             data.update({RequestFields.Export.ending_at: end_date})
@@ -526,7 +528,7 @@ class KPIs(ClientCore):
         :rtype: BrazeResponse
         """
 
-        data = {RequestFields.Export.length: days}
+        data: dict[str, Any] = {RequestFields.Export.length: days}
 
         if end_date:
             data.update({RequestFields.Export.ending_at: end_date})
@@ -557,7 +559,7 @@ class KPIs(ClientCore):
         :rtype: BrazeResponse
         """
 
-        data = {RequestFields.Export.length: days}
+        data: dict[str, Any] = {RequestFields.Export.length: days}
 
         if end_date:
             data.update({RequestFields.Export.ending_at: end_date})
@@ -583,7 +585,7 @@ class KPIs(ClientCore):
         :return: A BrazeResponse containing uninstall data for the given criteria.
         """
 
-        data = {RequestFields.Export.length: days}
+        data: dict[str, Any] = {RequestFields.Export.length: days}
 
         if end_date:
             data.update({RequestFields.Export.ending_at: end_date})
@@ -622,7 +624,7 @@ class Purchases(ClientCore):
         :rtype: BrazeResponse
         """
 
-        data = {}
+        data: dict[str, Any] = {}
 
         if page:
             data = {RequestFields.Filter.page: page}
@@ -657,7 +659,7 @@ class Purchases(ClientCore):
             parameters.
         """
 
-        data = {RequestFields.Export.length: days}
+        data: dict[str, Any] = {RequestFields.Export.length: days}
 
         if end_date:
             data.update({RequestFields.Export.ending_at: end_date})
@@ -698,7 +700,7 @@ class Purchases(ClientCore):
             purchase quantity data series retrieved through the API.
         """
 
-        data = {RequestFields.Export.length: days}
+        data: dict[str, Any] = {RequestFields.Export.length: days}
 
         if end_date:
             data.update({RequestFields.Export.ending_at: end_date})
@@ -750,7 +752,7 @@ class Segments(ClientCore):
         :rtype: BrazeResponse
         """
 
-        data = {}
+        data: dict[str, Any] = {}
 
         if page:
             data.update({RequestFields.Filter.page: page})
@@ -787,7 +789,7 @@ class Segments(ClientCore):
         if days < 1:
             raise SegmentExportError("length of days is less than min: 1")
 
-        data = {
+        data: dict[str, Any] = {
             RequestFields.Segment.segment_id: segment_id,
             RequestFields.Export.length: days,
         }
@@ -812,7 +814,7 @@ class Segments(ClientCore):
         :rtype: BrazeResponse
         """
 
-        data = {RequestFields.Segment.segment_id: segment_id}
+        data: dict[str, Any] = {RequestFields.Segment.segment_id: segment_id}
 
         return self.api_get("segments/details", data)
 
@@ -864,7 +866,7 @@ class Sessions(ClientCore):
         :rtype: BrazeResponse
         """
 
-        data = {RequestFields.Export.length: days}
+        data: dict[str, Any] = {RequestFields.Export.length: days}
 
         if unit:
             data.update({RequestFields.Export.unit: unit})
@@ -943,7 +945,7 @@ class Users(ClientCore):
                 phone,
             ]
         ):
-            data = {}
+            data: dict[str, Any] = {}
         else:
             raise MissingIdentifierError(
                 "requires one of `external_ids`, `user_aliases`, `device_id`, "
@@ -1000,7 +1002,7 @@ class Users(ClientCore):
         :return: A BrazeResponse object representing the API's response to the export request.
         """
 
-        data = {
+        data: dict[str, Any] = {
             RequestFields.Segment.segment_id: segment_id,
             RequestFields.Export.fields_to_export: fields_to_export,
         }
@@ -1049,7 +1051,9 @@ class Users(ClientCore):
         :rtype: BrazeResponse
         """
 
-        data = {RequestFields.Export.fields_to_export: fields_to_export}
+        data: dict[str, Any] = {
+            RequestFields.Export.fields_to_export: fields_to_export
+        }
 
         if callback_endpoint:
             data.update(

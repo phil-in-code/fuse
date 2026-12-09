@@ -11,6 +11,8 @@ https://www.braze.com/docs/api/endpoints/messaging
 
 from __future__ import annotations
 
+from typing import Any
+
 from fuse.core.client import ClientCore
 from fuse.core.handlers.response import BrazeResponse
 from fuse.endpoints.handlers.validation import (
@@ -47,7 +49,7 @@ class Schedule(ClientCore):
             details about the upcoming campaigns.
         """
 
-        data = {RequestFields.Message.end_time: end_time}
+        data: dict[str, Any] = {RequestFields.Message.end_time: end_time}
 
         return self.api_get("messages/scheduled_broadcasts", data)
 
@@ -69,7 +71,7 @@ class Send(ClientCore):
             including the created ID and any related metadata or error messages.
         """
 
-        data = {RequestFields.Message.campaign_id: campaign_id}
+        data: dict[str, Any] = {RequestFields.Message.campaign_id: campaign_id}
 
         if send_id:
             data.update({RequestFields.Message.send_id: send_id})
@@ -106,7 +108,7 @@ class Send(ClientCore):
         :return: A `BrazeResponse` object encapsulating the outcome or status of the API request.
         """
 
-        data = {RequestFields.Message.campaign_id: campaign_id}
+        data: dict[str, Any] = {RequestFields.Message.campaign_id: campaign_id}
 
         if send_id:
             data.update({RequestFields.Message.send_id: send_id})
@@ -167,7 +169,7 @@ class Send(ClientCore):
             delivery status and other relevant metadata.
         """
 
-        data = {RequestFields.Canvas.canvas_id: canvas_id}
+        data: dict[str, Any] = {RequestFields.Canvas.canvas_id: canvas_id}
 
         if canvas_entry_properties:
             data.update(
