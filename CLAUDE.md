@@ -1,7 +1,8 @@
 # CLAUDE.md
 
 Fuse (`braze-fuse`) is a Python SDK for the Braze REST API. Read `README.md` for what it does and
-how it's used; this file covers how to work on it. Topic rules live in `.claude/rules/`.
+how it's used, and `CONTRIBUTING.md` for the contributor workflow; this file covers how to work on
+it. Topic rules live in `.claude/rules/`.
 
 ## Commands
 
