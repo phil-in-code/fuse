@@ -57,6 +57,8 @@ Issues = "https://github.com/phil-in-code/fuse/issues"
 [project.optional-dependencies]
 formatting = ["ruff==0.16.*"]
 json = ["orjson==3.10.*"]
+# Build the documentation with `just docs`.
+docs = ["sphinx==9.*", "myst-parser==5.*", "furo>=2025.12"]
 
 [tool.coverage.run]
 branch = true
@@ -71,7 +73,7 @@ skip_empty = true
 [tool.pyright]
 # Settings for `pyright` (CI and `just typecheck`); see
 # https://microsoft.github.io/pyright/#/configuration
-include = ["fuse", "tests", "tools", "examples"]
+include = ["fuse", "tests", "tools", "examples", "docs"]
 pythonVersion = "3.11"
 typeCheckingMode = "standard"
 # Fail on `# pyright: ignore` comments that no longer suppress anything.

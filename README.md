@@ -280,10 +280,11 @@ just lint       # ruff check
 just typecheck  # pyright type checks
 just format     # ruff format
 just build      # build the package and check it with twine
+just docs       # build the Sphinx documentation into docs/_build/html
 ```
 
 CI runs on every push to `main` and every pull request: Ruff lint and format checks, Pyright type
-checks, and the test suite on Python 3.11, 3.12 and 3.13. Each test job adds a branch coverage table to its summary and
+checks, a Sphinx documentation build, and the test suite on Python 3.11, 3.12 and 3.13. Each test job adds a branch coverage table to its summary and
 fails if coverage drops below 90% (`fail_under` in `pyproject.toml`).
 
 ### Writing tests

@@ -553,7 +553,7 @@ class KPIs(ClientCore):
         :param end_date: The optional ending date for the collected data (format: YYYY-MM-DD).
         :type end_date: str, optional
         :param app_id: The optional application ID for which the metrics will be fetched. If not provided,
-        default app ID is used.
+            default app ID is used.
         :type app_id: str, optional
         :return: A response containing the data series of monthly active users metrics.
         :rtype: BrazeResponse

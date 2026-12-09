@@ -17,8 +17,8 @@ jobs:
         with:
           python-version: "3.13"
       - run: pip install "ruff==0.16.*"
-      - run: ruff check fuse tests tools examples
-      - run: ruff format --check fuse tests tools examples
+      - run: ruff check fuse tests tools examples docs
+      - run: ruff format --check fuse tests tools examples docs
 
   typecheck:
     runs-on: ubuntu-latest
@@ -33,6 +33,21 @@ jobs:
       - run: pyright
         env:
           PYRIGHT_PYTHON_IGNORE_WARNINGS: "1"
+
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install -e ".[docs]"
+      # Warnings, such as a malformed docstring, fail the build.
+      - run: sphinx-build -W --keep-going -b html docs docs/_build/html
+      - uses: actions/upload-artifact@v7
+        with:
+          name: docs-html
+          path: docs/_build/html
 
   test:
     runs-on: ubuntu-latest

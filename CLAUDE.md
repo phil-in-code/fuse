@@ -16,15 +16,16 @@ just coverage        # tests + branch coverage report (fails below 90%)
 just lint            # ruff check fuse tests tools examples
 just format          # ruff format fuse tests tools examples
 just test-all        # tox: Python 3.11, 3.12 and 3.13
-just typecheck       # pyright on fuse, tests, tools and examples (settings in pyproject.toml)
+just typecheck       # pyright on fuse, tests, tools, examples and docs (settings in pyproject.toml)
+just docs            # Sphinx HTML docs into docs/_build/html; warnings are errors
 ```
 
-Without `just`: `ruff check fuse tests tools examples`, `ruff format fuse tests tools examples`,
-`pyright`, `pytest`,
-`coverage run -m pytest && coverage report`.
+Without `just`: `ruff check fuse tests tools examples docs`,
+`ruff format fuse tests tools examples docs`, `pyright`, `pytest`,
+`coverage run -m pytest && coverage report`, `sphinx-build -W docs docs/_build/html`.
 
-CI (`.github/workflows/ci.yml`) runs Ruff and Pyright on `fuse`, `tests`, `tools` and `examples`,
-and the tests under coverage on 3.11-3.13, failing below 90% branch coverage (`fail_under` in
+CI (`.github/workflows/ci.yml`) runs Ruff and Pyright on `fuse`, `tests`, `tools`, `examples` and
+`docs`, builds the docs with warnings as errors, and runs the tests under coverage on 3.11-3.13, failing below 90% branch coverage (`fail_under` in
 `pyproject.toml`). Tagging `v*` runs `.github/workflows/release.yml`.
 
 ## Layout
@@ -42,6 +43,7 @@ and the tests under coverage on 3.11-3.13, failing below 90% branch coverage (`f
 | `fuse/utils/` | `message.recipient()` and `moment` ISO 8601 helpers |
 | `tests/unit/` | Unit tests; `conftest.py` has the `client` and `sent` fixtures |
 | `examples/` | Runnable scripts using `BRAZE_API_KEY` and `BRAZE_REGION` |
+| `docs/` | Sphinx site: `conf.py`, Markdown pages (MyST), `api/*.rst` autodoc pages; `public/` is served as `_static/` |
 | `tools/release.py` | Release helper behind `just bump`, `just release-check`, `just tag` |
 | `VERSION`, `CHANGELOG.md` | The release version (SemVer) and the Keep a Changelog history |
 
