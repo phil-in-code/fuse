@@ -12,7 +12,7 @@ def is_platform_mac() -> bool:
 
 
 setup_options = {
-    "packages": find_packages(exclude=["tests*"]),
+    "packages": find_packages(exclude=["tests*", "tools*"]),
 }
 
 setup(**setup_options)

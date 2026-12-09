@@ -6,6 +6,9 @@
 - Commit messages use Conventional Commits with an optional scope: `feat(user_data): ...`,
   `fix: ...`, `test: ...`, `docs(examples): ...`, `chore: ...`. The body says what changed and why.
 - Run `just prepare` (or the equivalent ruff and coverage commands) before committing.
+- A user-facing change adds an entry under `## [Unreleased]` in `CHANGELOG.md` in the same branch
+  (Keep a Changelog sections; mark breaking changes **Breaking**). Don't bump `VERSION`, create
+  tags or push tags unless asked.
 - Stage files by name. Never use `git add -A`, `git add .` or `git commit -a`: the working tree can
   hold the maintainer's own untracked or modified files. Never edit, stage, stash, discard or lint
   a file you didn't create or weren't asked to change.

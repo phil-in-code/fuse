@@ -6,7 +6,7 @@ VENV_BIN := if os() == "windows" { VENV_NAME / "Scripts" } else { VENV_NAME / "b
 export PATH := `pwd` / VENV_BIN + ":" + env('PATH')
 
 # Code that CI lints and formats; examples/ is not checked yet.
-SRC := "fuse tests"
+SRC := "fuse tests tools"
 
 _default:
     just --list --unsorted
@@ -101,9 +101,33 @@ profile-imports name:
     python -X importtime -c "import fuse" 2> {{ name }}.txt
     tuna {{ name }}.txt
 
+# ⭐ release the Unreleased changelog entries: major, minor, patch or X.Y.Z
+bump part:
+    python3 tools/release.py bump {{ part }}
+
+# check VERSION, fuse.__version__ and CHANGELOG.md agree
+release-check:
+    python3 tools/release.py check
+
+# print the changelog entry for a version (default: VERSION)
+release-notes version="":
+    python3 tools/release.py notes {{ version }}
+
+# tag the current main commit as v<VERSION>; push the tag to publish the release
+tag: release-check
+    #!/usr/bin/env bash
+    set -euo pipefail
+    version="v$(cat VERSION)"
+    [ "$(git branch --show-current)" = main ] || { echo "tag from main" >&2; exit 1; }
+    [ -z "$(git status --porcelain --untracked-files=no)" ] || { echo "commit your changes first" >&2; exit 1; }
+    git fetch --quiet origin main
+    [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ] || { echo "main isn't in step with origin/main" >&2; exit 1; }
+    git tag -a "$version" -m "$version"
+    echo "Tagged $version. Publish it with: git push origin $version"
+
 # ⭐ print the SDK version and the lowest runtime it supports
 print-version-info:
     #!/usr/bin/env bash
     set -euo pipefail
-    echo "sdk-version: $(sed -nE 's/^__version__ = "([^"]+)"/\1/p' fuse/__init__.py)"
+    echo "sdk-version: $(cat VERSION)"
     echo "minimum-runtime-version: $(sed -nE 's/^requires-python = ">=([^"]+)"/\1/p' pyproject.toml)"
