@@ -34,6 +34,8 @@ jobs:
       # The json extra (orjson) lets the fast_json tests run.
       - run: pip install -e ".[json]" "pytest==8.*" "coverage==7.*"
       - run: coverage run -m pytest
-      - run: coverage report
+      # Write the table first so it appears even when coverage is too low.
       - name: Coverage summary
-        run: coverage report --format=markdown >> "$GITHUB_STEP_SUMMARY"
+        run: coverage report --format=markdown >> "$GITHUB_STEP_SUMMARY" || true
+      # Fails below fail_under in pyproject.toml.
+      - run: coverage report

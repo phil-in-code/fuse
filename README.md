@@ -266,7 +266,7 @@ just build      # build the package and check it with twine
 ```
 
 CI runs on every push to `main` and every pull request: Ruff lint and format checks, and the test
-suite on Python 3.11, 3.12 and 3.13 with a branch coverage report in each job's summary.
+suite on Python 3.11, 3.12 and 3.13 with a branch coverage report in each job's summary; CI fails if branch coverage drops below 90%.
 
 ## License
 
