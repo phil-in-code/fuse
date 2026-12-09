@@ -1,4 +1,4 @@
-# Security policy
+# Security Policy
 
 Fuse handles Braze REST API keys and sends user data, including personal data, to Braze. This page
 covers how to report a vulnerability in Fuse and how to use it safely.
