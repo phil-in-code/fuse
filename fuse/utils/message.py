@@ -60,7 +60,7 @@ def recipient(
 
     if not any([external_id, email]):
         raise MissingIdentifierError(
-            "requires one of `external_user_id` or `email`"
+            "requires one of `external_id` or `email`"
         )
 
     if external_id:
@@ -90,7 +90,7 @@ def recipient(
             alias_label and not alias_name
         ):
             raise MissingIdentifierError(
-                "requires one of `alias_name` or `alias_label`"
+                "`alias_name` and `alias_label` must be given together"
             )
 
     if trigger_properties:

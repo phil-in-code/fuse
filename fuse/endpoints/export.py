@@ -946,7 +946,8 @@ class Users(ClientCore):
             data = {}
         else:
             raise MissingIdentifierError(
-                "requires one of `external_id`, `email` or `phone`"
+                "requires one of `external_ids`, `user_aliases`, `device_id`, "
+                "`braze_id`, `email_address` or `phone`"
             )
 
         if external_ids:
