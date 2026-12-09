@@ -61,6 +61,8 @@ branch = true
 source = ["fuse"]
 
 [tool.coverage.report]
+# Fail `coverage report` (CI and `just coverage`) below this branch coverage.
+fail_under = 90
 show_missing = true
 skip_empty = true
 
