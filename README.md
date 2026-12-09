@@ -258,6 +258,7 @@ each recipe needs:
 just            # list recipes
 just prepare    # format, lint and test, as CI does
 just test       # run the unit tests (arguments go to pytest)
+just coverage   # run the tests and report branch coverage
 just test-all   # run the tests on Python 3.11-3.13 with tox
 just lint       # ruff check
 just format     # ruff format
@@ -265,7 +266,7 @@ just build      # build the package and check it with twine
 ```
 
 CI runs on every push to `main` and every pull request: Ruff lint and format checks, and the test
-suite on Python 3.11, 3.12 and 3.13.
+suite on Python 3.11, 3.12 and 3.13 with a branch coverage report in each job's summary.
 
 ## License
 

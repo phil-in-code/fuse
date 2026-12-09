@@ -19,6 +19,16 @@ prepare: format lint test
 test *args: install-test-deps
     pytest "$@"
 
+# ⭐ run the tests and report branch coverage
+coverage: install-test-deps
+    coverage run -m pytest -q
+    coverage report
+
+# write an HTML coverage report to htmlcov/
+coverage-html: coverage
+    coverage html
+    echo "open htmlcov/index.html"
+
 # run a single test by name
 test-one test_name: install-test-deps
     pytest -k "{{ test_name }}"
@@ -50,7 +60,7 @@ format-check: install-dev-deps
 
 # remove venv & build artifacts
 clean:
-    rm -rf {{ VENV_NAME }} venv .tox build dist *.egg-info .pytest_cache .ruff_cache
+    rm -rf {{ VENV_NAME }} venv .tox build dist *.egg-info .pytest_cache .ruff_cache .coverage htmlcov
 
 # blow away and reinstall virtual env
 reset: clean && venv
@@ -65,7 +75,7 @@ build: install-build-deps
 install-dev-deps: (install "-r" "requirements-dev.txt")
 
 # install everything for unit tests (matches CI)
-install-test-deps: (install "pytest==8.*")
+install-test-deps: (install "pytest==8.*" "coverage==7.*" "orjson==3.10.*")
 
 # install dependencies to build the package
 install-build-deps: (install "build" "twine")
