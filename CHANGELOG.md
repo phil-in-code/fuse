@@ -8,6 +8,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). While the
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-09
+
 ### Added
 
 - `BrazeClient` options `max_retries` and `session`. All endpoint groups share one pooled HTTP
@@ -132,7 +134,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). While the
 
 - The Fuse SDK for the Braze REST API.
 
-[unreleased]: https://github.com/phil-in-code/fuse/compare/d496467...HEAD
+[unreleased]: https://github.com/phil-in-code/fuse/compare/v0.9.0...HEAD
+[0.9.0]: https://github.com/phil-in-code/fuse/compare/d496467...v0.9.0
 [0.8.4]: https://github.com/phil-in-code/fuse/commit/d496467
 [0.8.3]: https://github.com/phil-in-code/fuse/commit/c3b0604
 [0.8.2]: https://github.com/phil-in-code/fuse/commit/062db52
