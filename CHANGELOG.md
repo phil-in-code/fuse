@@ -8,6 +8,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). While the
 
 ## [Unreleased]
 
+### Fixed
+
+- `BrazeResponse.body()` is typed as returning the parsed JSON, or `bytes` with `as_json=False`,
+  so code such as `res.body().get("message")` type-checks.
+
 ## [0.9.0] - 2026-12-09
 
 ### Added

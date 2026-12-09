@@ -5,8 +5,8 @@ VENV_BIN := if os() == "windows" { VENV_NAME / "Scripts" } else { VENV_NAME / "b
 
 export PATH := `pwd` / VENV_BIN + ":" + env('PATH')
 
-# Code that CI lints and formats; examples/ is not checked yet.
-SRC := "fuse tests tools"
+# Code that CI lints and formats (pyright's paths are in pyproject.toml).
+SRC := "fuse tests tools examples"
 
 _default:
     just --list --unsorted

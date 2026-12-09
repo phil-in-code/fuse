@@ -13,7 +13,7 @@ import argparse
 import sys
 from datetime import UTC, datetime, timedelta
 
-from _common import client, report
+from _common import client, report, summary
 
 
 def _since(days: int) -> tuple[str, str]:
@@ -55,7 +55,7 @@ def unsubscribe(args: argparse.Namespace) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description=summary(__doc__))
     commands = parser.add_subparsers(dest="command", required=True)
 
     for name, run in (

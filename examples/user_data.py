@@ -16,7 +16,7 @@ from __future__ import annotations
 import argparse
 import sys
 
-from _common import client, report
+from _common import client, report, summary
 
 from fuse.utils.moment import iso8601_timestamp
 
@@ -117,7 +117,7 @@ def delete(args: argparse.Namespace) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description=summary(__doc__))
     commands = parser.add_subparsers(dest="command", required=True)
 
     p = commands.add_parser("track", help=track.__doc__)

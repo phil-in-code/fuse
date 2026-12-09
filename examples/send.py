@@ -13,21 +13,23 @@ from __future__ import annotations
 import argparse
 import sys
 
-from _common import client, report
+from _common import client, report, summary
 
 from fuse.utils.message import recipient
 
 
-def _recipient(args: argparse.Namespace, entry_key: str) -> dict:
-    """Builds the recipient, passing --property values to the message."""
+def _recipient(args: argparse.Namespace, *, canvas: bool) -> dict:
+    """Builds the recipient, passing --property values to the message:
+    as Canvas entry properties for a Canvas, else trigger properties."""
 
-    properties = dict(p.split("=", 1) for p in args.property)
+    properties = dict(p.split("=", 1) for p in args.property) or None
     return recipient(
         external_id=args.external_id,
         email=args.email,
         # Only message users who already exist in Braze.
         send_to_existing_only=True,
-        **{entry_key: properties or None},
+        trigger_properties=None if canvas else properties,
+        canvas_entry_properties=properties if canvas else None,
     )
 
 
@@ -47,7 +49,7 @@ def campaign(args: argparse.Namespace) -> int:
     res = braze.send.campaign(
         campaign_id=args.campaign_id,
         send_id=send_id,
-        recipients=[_recipient(args, "trigger_properties")],
+        recipients=[_recipient(args, canvas=False)],
     )
     return report(res)
 
@@ -57,13 +59,13 @@ def canvas(args: argparse.Namespace) -> int:
 
     res = client().send.canvas_message(
         canvas_id=args.canvas_id,
-        recipients=[_recipient(args, "canvas_entry_properties")],
+        recipients=[_recipient(args, canvas=True)],
     )
     return report(res)
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description=summary(__doc__))
     commands = parser.add_subparsers(dest="command", required=True)
 
     for name, run, id_flag in (
