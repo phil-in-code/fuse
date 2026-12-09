@@ -11,8 +11,8 @@ SRC := "fuse tests"
 _default:
     just --list --unsorted
 
-# ⭐ run format, lint, and tests to prepare for CI
-prepare: format lint test
+# ⭐ run format, lint, and tests with the coverage minimum, as CI does
+prepare: format lint coverage
 
 # ⭐ run all unit tests
 [positional-arguments]
