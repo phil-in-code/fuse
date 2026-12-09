@@ -31,5 +31,9 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
-      - run: pip install -e . "pytest==8.*"
-      - run: pytest
+      # The json extra (orjson) lets the fast_json tests run.
+      - run: pip install -e ".[json]" "pytest==8.*" "coverage==7.*"
+      - run: coverage run -m pytest
+      - run: coverage report
+      - name: Coverage summary
+        run: coverage report --format=markdown >> "$GITHUB_STEP_SUMMARY"

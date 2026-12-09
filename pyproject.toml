@@ -56,6 +56,14 @@ Issues = "https://github.com/phil-in-code/fuse/issues"
 formatting = ["ruff==0.16.*"]
 json = ["orjson==3.10.*"]
 
+[tool.coverage.run]
+branch = true
+source = ["fuse"]
+
+[tool.coverage.report]
+show_missing = true
+skip_empty = true
+
 [tool.ruff]
 line-length = 79
 target-version = "py311"
