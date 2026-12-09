@@ -82,7 +82,7 @@ Without `just`:
 ```sh
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e ".[json]" -r requirements-dev.txt
-ruff format fuse tests && ruff check fuse tests && pyright
+ruff format fuse tests tools examples && ruff check fuse tests tools examples && pyright
 coverage run -m pytest && coverage report
 ```
 

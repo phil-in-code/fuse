@@ -70,7 +70,7 @@ skip_empty = true
 [tool.pyright]
 # Settings for `pyright` (CI and `just typecheck`); see
 # https://microsoft.github.io/pyright/#/configuration
-include = ["fuse", "tests", "tools"]
+include = ["fuse", "tests", "tools", "examples"]
 pythonVersion = "3.11"
 typeCheckingMode = "standard"
 # Fail on `# pyright: ignore` comments that no longer suppress anything.

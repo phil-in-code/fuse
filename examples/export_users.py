@@ -12,7 +12,7 @@ from __future__ import annotations
 import argparse
 import sys
 
-from _common import client, report
+from _common import client, report, summary
 
 # Exporting only the fields you need is faster and lighter on rate limits.
 FIELDS = ["external_id", "first_name", "email", "custom_attributes"]
@@ -51,7 +51,7 @@ def segment(args: argparse.Namespace) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description=summary(__doc__))
     commands = parser.add_subparsers(dest="command", required=True)
 
     p = commands.add_parser("profile", help=profile.__doc__)
@@ -60,7 +60,7 @@ def main(argv: list[str] | None = None) -> int:
     user.add_argument("--email")
     p.set_defaults(run=profile)
 
-    p = commands.add_parser("segment", help=segment.__doc__.splitlines()[0])
+    p = commands.add_parser("segment", help=summary(segment.__doc__))
     p.add_argument("--segment-id", required=True)
     p.add_argument("--callback-endpoint")
     p.set_defaults(run=segment)

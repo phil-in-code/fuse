@@ -17,6 +17,12 @@ from fuse import BrazeClient
 from fuse.core.handlers.response import BrazeResponse
 
 
+def summary(doc: str | None) -> str:
+    """Returns the first line of a docstring, for argparse help text."""
+
+    return (doc or "").strip().partition("\n")[0]
+
+
 def client(**options) -> BrazeClient:
     """Creates a client from the environment; `options` go to BrazeClient."""
 

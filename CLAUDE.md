@@ -13,18 +13,19 @@ just prepare         # format, lint, typecheck, and test with the coverage minim
 just test            # pytest; arguments pass through, e.g. just test -k track
 just test-one NAME   # one test by name
 just coverage        # tests + branch coverage report (fails below 90%)
-just lint            # ruff check fuse tests
-just format          # ruff format fuse tests
+just lint            # ruff check fuse tests tools examples
+just format          # ruff format fuse tests tools examples
 just test-all        # tox: Python 3.11, 3.12 and 3.13
-just typecheck       # pyright on fuse and tests (settings in pyproject.toml)
+just typecheck       # pyright on fuse, tests, tools and examples (settings in pyproject.toml)
 ```
 
-Without `just`: `ruff check fuse tests`, `ruff format fuse tests`, `pyright`, `pytest`,
+Without `just`: `ruff check fuse tests tools examples`, `ruff format fuse tests tools examples`,
+`pyright`, `pytest`,
 `coverage run -m pytest && coverage report`.
 
-CI (`.github/workflows/ci.yml`) runs Ruff and Pyright on `fuse tests`, and the tests under coverage
-on 3.11-3.13, failing below 90% branch coverage (`fail_under` in `pyproject.toml`). `examples/` isn't linted in
-CI.
+CI (`.github/workflows/ci.yml`) runs Ruff and Pyright on `fuse`, `tests`, `tools` and `examples`,
+and the tests under coverage on 3.11-3.13, failing below 90% branch coverage (`fail_under` in
+`pyproject.toml`). Tagging `v*` runs `.github/workflows/release.yml`.
 
 ## Layout
 

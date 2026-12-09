@@ -13,7 +13,7 @@ from __future__ import annotations
 import argparse
 import sys
 
-from _common import client, report
+from _common import client, report, summary
 
 
 def campaigns(args: argparse.Namespace) -> int:
@@ -78,7 +78,7 @@ def revenue(args: argparse.Namespace) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description=summary(__doc__))
     commands = parser.add_subparsers(dest="command", required=True)
 
     commands.add_parser("campaigns", help=campaigns.__doc__).set_defaults(

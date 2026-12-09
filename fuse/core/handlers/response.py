@@ -6,7 +6,7 @@ Provides handler classes and methods for interacting with Braze API responses.
 from __future__ import annotations
 
 import json
-from typing import Any, Literal
+from typing import Any, Literal, overload
 
 from requests import Response
 from requests.structures import CaseInsensitiveDict
@@ -84,7 +84,14 @@ class BrazeResponse:
         errors = self._json.get("errors")
         return errors if isinstance(errors, list) else []
 
-    def body(self, as_json=True) -> Any | dict | bytes:
+    @overload
+    def body(self, as_json: Literal[True] = True) -> Any: ...
+    @overload
+    def body(self, as_json: Literal[False]) -> bytes: ...
+    @overload
+    def body(self, as_json: bool) -> Any: ...
+
+    def body(self, as_json: bool = True) -> Any:
         """Returns the body content of the response, either in JSON format or as
         raw bytes, depending on the input parameter.
 
@@ -93,9 +100,8 @@ class BrazeResponse:
             byte content of the response is returned.
         :type as_json: bool
 
-        :return: JSON formatted content of the response or raw byte content
-            based on the value of `as_json`.
-        :rtype: Union[Any, dict, bytes]
+        :return: The parsed JSON (usually a ``dict``), or the raw ``bytes``
+            when ``as_json`` is False.
         """
 
         if as_json:

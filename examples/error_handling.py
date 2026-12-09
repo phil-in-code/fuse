@@ -22,7 +22,7 @@ import argparse
 import sys
 
 import requests
-from _common import client
+from _common import client, summary
 
 from fuse import BrazeClient
 from fuse.core.errors import BrazeClientError, FuseError
@@ -63,7 +63,11 @@ def validation(args: argparse.Namespace) -> int:
     # Bad client settings fail at once, too.
     for name, make in (
         ("unknown region", lambda: BrazeClient("key", region="EU-03")),
-        ("misspelt option", lambda: BrazeClient("key", fast_jsn=True)),
+        # Type checkers flag the typo too; it's deliberate here.
+        (
+            "misspelt option",
+            lambda: BrazeClient("key", fast_jsn=True),  # pyright: ignore[reportCallIssue]
+        ),
     ):
         try:
             make()
@@ -91,8 +95,9 @@ def request(args: argparse.Namespace) -> int:
 
     if not res.is_ok():
         # Braze answered, but rejected the request.
-        error = res.error()
-        print(f"Braze rejected the request: {error.code} {error.message}")
+        # error() returns False only for a successful response.
+        if error := res.error():
+            print(f"Braze rejected the request: {error.code} {error.message}")
         return 1
 
     print(res.body())
@@ -121,7 +126,7 @@ def config(args: argparse.Namespace) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description=summary(__doc__))
     commands = parser.add_subparsers(dest="command", required=True)
     for run in (validation, request, config):
         commands.add_parser(run.__name__, help=run.__doc__).set_defaults(
