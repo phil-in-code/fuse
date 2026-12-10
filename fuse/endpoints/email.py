@@ -10,6 +10,7 @@ https://www.braze.com/docs/api/endpoints/email
 
 from __future__ import annotations
 
+import warnings
 from typing import Any
 
 from fuse.core.client import ClientCore
@@ -17,6 +18,23 @@ from fuse.core.handlers.response import BrazeResponse
 from fuse.endpoints.handlers.exceptions import MissingIdentifierError
 from fuse.endpoints.handlers.validation import if_greater_than
 from fuse.endpoints.models.common import RequestFields
+
+# Braze no longer documents GET and DELETE /users/subscription: their pages
+# redirect to the subscription groups index (checked December 2026).
+_USERS_SUBSCRIPTION_DEPRECATED = (
+    "{method}() is deprecated and will be removed in a future release: "
+    "Braze no longer documents {route} /users/subscription. {instead}"
+)
+
+
+def _warn_users_subscription(method: str, route: str, instead: str) -> None:
+    warnings.warn(
+        _USERS_SUBSCRIPTION_DEPRECATED.format(
+            method=method, route=route, instead=instead
+        ),
+        DeprecationWarning,
+        stacklevel=3,
+    )
 
 
 class Email(ClientCore):
@@ -40,6 +58,12 @@ class Email(ClientCore):
     ) -> BrazeResponse:
         """Deletes the subscription state for a user based on the provided identifier.
 
+        .. deprecated:: 0.12.0
+           Braze no longer documents ``DELETE /users/subscription``. Use
+           :meth:`change_subscription_status` to set a user's email
+           subscription state instead. This method will be removed in a
+           future release.
+
         This method removes the subscription state of a user identified by either their email or phone number.
         At least one identifier must be provided. If both identifiers are given, subscription
         state will be updated for both.
@@ -53,10 +77,15 @@ class Email(ClientCore):
         :return: Returns a BrazeResponse object indicating the result of the deletion
             request.
         :rtype: BrazeResponse
-        :raises EmailRequestError: Raised if none of the identifiers (`email` or `phone`)
+        :raises MissingIdentifierError: Raised if none of the identifiers (`email` or `phone`)
             are provided.
         """
 
+        _warn_users_subscription(
+            "delete_subscription_state",
+            "DELETE",
+            "Use change_subscription_status() instead.",
+        )
         data: dict[str, Any] = {}
 
         if not any([email, phone]):
@@ -126,9 +155,16 @@ class Email(ClientCore):
     ) -> BrazeResponse:
         """Retrieves the subscription state of a user identified by their email or phone number.
 
+        .. deprecated:: 0.12.0
+           Braze no longer documents ``GET /users/subscription``. Use
+           :meth:`~fuse.endpoints.subscription_groups.SubscriptionGroups.status`
+           or
+           :meth:`~fuse.endpoints.subscription_groups.SubscriptionGroups.list_groups`
+           instead. This method will be removed in a future release.
+
         This function interacts with the Braze API to fetch the user's subscription state.
         Either the `email` or `phone` argument must be provided to identify the user.
-        If neither is provided, an `EmailRequestError` is raised.
+        If neither is provided, a `MissingIdentifierError` is raised.
 
         :param email: Optional email address of the user for which the subscription state
             should be retrieved.
@@ -139,8 +175,14 @@ class Email(ClientCore):
         :return: A `BrazeResponse` object containing the subscription state of the identified
             user.
         :rtype: BrazeResponse
+        :raises MissingIdentifierError: If neither `email` nor `phone` is given.
         """
 
+        _warn_users_subscription(
+            "list_subscription_state",
+            "GET",
+            "Use subscription.status() or subscription.list_groups() instead.",
+        )
         data: dict[str, Any] = {}
 
         if not any([email, phone]):

@@ -106,7 +106,7 @@ client's settings and HTTP session.
 | `user` | [User data](https://www.braze.com/docs/api/endpoints/user_data) | `track`, `track_batch`, `track_bulk`, `track_email_alias`, `identify`, `merge_email`, `delete` |
 | `send` | [Send messages](https://www.braze.com/docs/api/endpoints/messaging/send_messages) | `campaign`, `canvas_message`, `create_id` |
 | `schedule` | [Schedule messages](https://www.braze.com/docs/api/endpoints/messaging/schedule_messages) | `list_upcoming_campaigns` |
-| `email` | [Email lists and addresses](https://www.braze.com/docs/api/endpoints/email) | `blocklist_email`, `change_subscription_status`, `list_hard_bounces`, `list_unsubscribed`, `list_subscription_state`, `delete_subscription_state`, `remove_hard_bounce`, `remove_spam` |
+| `email` | [Email lists and addresses](https://www.braze.com/docs/api/endpoints/email) | `blocklist_email`, `change_subscription_status`, `list_hard_bounces`, `list_unsubscribed`, `remove_hard_bounce`, `remove_spam`; deprecated: `list_subscription_state`, `delete_subscription_state` |
 | `subscription` | [Subscription groups](https://www.braze.com/docs/api/endpoints/subscription_groups) | `list_groups`, `status` |
 | `template` | [Templates](https://www.braze.com/docs/api/endpoints/templates) (reporting only) | `list`, `information` |
 | `export_campaigns` | [Export: campaigns](https://www.braze.com/docs/api/endpoints/export/campaigns) | `list`, `details`, `analytics`, `send` |

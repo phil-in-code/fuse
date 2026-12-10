@@ -8,6 +8,14 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). While the
 
 ## [Unreleased]
 
+### Deprecated
+
+- `email.list_subscription_state()` and `email.delete_subscription_state()` emit a
+  `DeprecationWarning` and will be removed in a future release. Braze no longer documents
+  `GET` and `DELETE /users/subscription`: their pages redirect to the subscription groups index.
+  Use `subscription.status()` or `subscription.list_groups()` to read a user's subscription
+  state, and `email.change_subscription_status()` to set their email subscription state.
+
 ## [0.11.0] - 2026-12-10
 
 ### Added

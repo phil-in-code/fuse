@@ -28,7 +28,10 @@ from fuse.endpoints.handlers.exceptions import (
 def test_subscription_state(
     client: BrazeClient, sent, method, http_method, kwargs, expected
 ) -> None:
-    getattr(client.email, method)(**kwargs)
+    with pytest.warns(
+        DeprecationWarning, match=f"{method}\\(\\) is deprecated"
+    ):
+        getattr(client.email, method)(**kwargs)
 
     (req,) = sent
     assert (req.endpoint, req.method, req.data) == (
@@ -44,10 +47,42 @@ def test_subscription_state(
 def test_subscription_state_requires_email_or_phone(
     client: BrazeClient, sent, method
 ) -> None:
-    with pytest.raises(MissingIdentifierError, match="email"):
+    with (
+        pytest.warns(DeprecationWarning),
+        pytest.raises(MissingIdentifierError, match="email"),
+    ):
         getattr(client.email, method)()
 
     assert sent == []
+
+
+@pytest.mark.parametrize(
+    ("method", "route", "instead"),
+    [
+        (
+            "list_subscription_state",
+            "GET",
+            "subscription.status() or subscription.list_groups()",
+        ),
+        (
+            "delete_subscription_state",
+            "DELETE",
+            "change_subscription_status()",
+        ),
+    ],
+)
+def test_subscription_state_warning_names_the_alternative(
+    client: BrazeClient, sent, method, route, instead
+) -> None:
+    with pytest.warns(DeprecationWarning) as record:
+        getattr(client.email, method)(email="a@example.com")
+
+    (warning,) = record
+    message = str(warning.message)
+    assert f"Braze no longer documents {route} /users/subscription" in message
+    assert f"Use {instead} instead." in message
+    # stacklevel points the warning at the caller, not at fuse itself.
+    assert warning.filename == __file__
 
 
 @pytest.mark.parametrize(
