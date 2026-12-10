@@ -47,9 +47,10 @@ EMAIL = Section(
         Endpoint(
             "braze.email.delete_subscription_state()",
             "DELETE /users/subscription",
-            "Deletes the subscription state value for an email address or "
-            "phone number. Braze no longer documents this endpoint; the "
-            "link is an archived copy of its page.",
+            "Deprecated: Braze no longer documents this endpoint; the link "
+            "is an archived copy of its page. Deletes the subscription "
+            "state value for an email address or phone number. Use "
+            "change_subscription_status() instead.",
             "https://web.archive.org/web/20230925131448/"
             f"{_DOCS}/email/delete_remove_subscription_state",
         ),
@@ -63,9 +64,10 @@ EMAIL = Section(
         Endpoint(
             "braze.email.list_subscription_state()",
             "GET /users/subscription",
-            "Returns the subscription state value for an email address or "
-            "phone number. Braze no longer documents this endpoint; the "
-            "link is an archived copy of its page.",
+            "Deprecated: Braze no longer documents this endpoint; the link "
+            "is an archived copy of its page. Returns the subscription "
+            "state value for an email address or phone number. Use "
+            "subscription.status() or subscription.list_groups() instead.",
             "https://web.archive.org/web/20230925135236/"
             f"{_DOCS}/email/get_query_by_email_or_phone",
         ),
