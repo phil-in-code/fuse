@@ -113,7 +113,7 @@ class ClientCore:
 
         :param headers: Optional. A dictionary containing additional headers to
             include or override default headers in the request.
-        :type headers: dict, optional
+        :type headers: dict | None
         :return: A dictionary containing the final set of HTTP headers for the
             request, combining default headers with the additional headers provided.
         :rtype: dict
@@ -148,7 +148,7 @@ class ClientCore:
         :param data: The payload to include in the request, typically in string format.
         :type data: str
         :param headers: Optional dictionary of additional headers to include in the request.
-        :type headers: dict, optional
+        :type headers: dict | None
         :return: The response from the API as a `BrazeResponse` object.
         :rtype: BrazeResponse
         """
@@ -171,10 +171,10 @@ class ClientCore:
         :type endpoint: str
         :param data: Optional dictionary containing data to be sent in the request.
                      Defaults to None.
-        :type data: dict, optional
+        :type data: dict | None
         :param headers: An optional dictionary containing HTTP headers to be included
                         with the request. Defaults to None.
-        :type headers: dict, optional
+        :type headers: dict | None
         :return: An instance of BrazeResponse representing the server's response to
                  the GET request.
         :rtype: BrazeResponse
@@ -194,7 +194,7 @@ class ClientCore:
         :param data: A dictionary containing the data to be sent in the request payload.
         :type data: dict
         :param headers: Optional HTTP headers to include in the request. Defaults to None.
-        :type headers: dict, optional
+        :type headers: dict | None
         :return: The response object from the API request.
         :rtype: object
         """
@@ -225,9 +225,9 @@ class ClientCore:
         :param endpoint: The API endpoint to send the DELETE request to.
         :type endpoint: str
         :param data: Optional data to send as the JSON request body. Defaults to None.
-        :type data: dict, optional
+        :type data: dict | None
         :param headers: Custom headers to be included in the DELETE request. Defaults to None.
-        :type headers: dict, optional
+        :type headers: dict | None
         :return: The response object resulting from the API request.
         """
 

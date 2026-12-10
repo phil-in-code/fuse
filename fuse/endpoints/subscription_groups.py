@@ -80,16 +80,16 @@ class SubscriptionGroups(ClientCore):
         :type external_id: str
         :param email: The email address of the user. Optional, used as an alternative
                       to `external_id`.
-        :type email: str, optional
+        :type email: str | None
         :param phone: The phone number of the user. Optional, used as an alternative
                       to `external_id`.
-        :type phone: str, optional
+        :type phone: str | None
         :param limit: Maximum number of records to return. Optional, useful for
                       limiting the results of a paginated response.
-        :type limit: int, optional
+        :type limit: int | None
         :param offset: Number of records to skip. Optional, useful for pagination to
                        retrieve subsequent results.
-        :type offset: int, optional
+        :type offset: int | None
         :return: A `BrazeResponse` object containing the result of the API request,
                  including the groups associated with the user.
         :rtype: BrazeResponse

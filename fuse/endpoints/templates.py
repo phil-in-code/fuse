@@ -87,7 +87,7 @@ class Templates(ClientCore):
 
         :param template_id: An optional unique identifier for the email template
             to retrieve information about.
-        :type template_id: str, optional
+        :type template_id: str | None
         :return: A BrazeResponse object containing the details of the email
             template information response.
         :rtype: BrazeResponse

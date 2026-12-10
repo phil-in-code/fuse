@@ -46,10 +46,10 @@ class Email(ClientCore):
 
         :param email: The email address of the user whose subscription state is to be deleted.
             This parameter is optional.
-        :type email: str, optional
+        :type email: str | None
         :param phone: The phone number of the user whose subscription state is to be deleted.
             This parameter is optional.
-        :type phone: str, optional
+        :type phone: str | None
         :return: Returns a BrazeResponse object indicating the result of the deletion
             request.
         :rtype: BrazeResponse
@@ -132,10 +132,10 @@ class Email(ClientCore):
 
         :param email: Optional email address of the user for which the subscription state
             should be retrieved.
-        :type email: str, optional
+        :type email: str | None
         :param phone: An optional phone number of the user for which the subscription state
             should be retrieved.
-        :type phone: str, optional
+        :type phone: str | None
         :return: A `BrazeResponse` object containing the subscription state of the identified
             user.
         :rtype: BrazeResponse
