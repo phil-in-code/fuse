@@ -8,6 +8,23 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). While the
 
 ## [Unreleased]
 
+### Added
+
+- The `template` group covers every Braze template endpoint:
+  - email templates: `create()` and `update()`;
+  - Content Blocks: `list_content_blocks()`, `content_block_information()`,
+    `create_content_block()` and `update_content_block()`.
+
+  They validate Braze's documented rules before sending: required fields, at least one field
+  for an email template update, a body of up to 400 KB, Content Block names of up to 100
+  letters, numbers, `_` or `-`, descriptions of up to 250 characters, and a state of `active`
+  or `draft`.
+
+### Changed
+
+- `template.list()` raises `OutOfBoundsError` for a `limit` over 1,000, Braze's maximum, instead
+  of sending the request.
+
 ## [0.12.0] - 2026-12-10
 
 ### Deprecated
