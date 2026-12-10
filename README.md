@@ -117,7 +117,7 @@ client's settings and HTTP session.
 | `export_segments` | [Export: segments](https://www.braze.com/docs/api/endpoints/export/segments) | `list`, `details`, `analytics` |
 | `export_sessions` | [Export: sessions](https://www.braze.com/docs/api/endpoints/export/sessions) | `app` |
 | `export_users` | [Export: users](https://www.braze.com/docs/api/endpoints/export/user_data) | `profile`, `segment`, `export_control_group` |
-| `documentation` | (prints Braze docs links) | One method per group, such as `export_users()` |
+| `documentation` | (prints Braze docs links) | One method per group, such as `export_users()`, and `all()` |
 
 For an endpoint without a method, call it directly with `api_get`, `api_post`, `api_put`,
 `api_patch` or `api_delete`; these return the same response object:
@@ -256,11 +256,12 @@ iso8601_timestamp_from_epoch(1687441037)   # from a Unix timestamp
 
 ### Braze documentation
 
-The `documentation` group prints each endpoint in a group with a description and a link to the
-official Braze docs:
+The `documentation` group prints each endpoint in a group: the Fuse call, the Braze HTTP method
+and path, a description and a link to the official Braze docs. `all()` prints every group:
 
 ```python
 braze.documentation.export_users()
+braze.documentation.all()
 ```
 
 More examples are in [`examples/`](examples).

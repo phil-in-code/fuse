@@ -8,6 +8,21 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). While the
 
 ## [Unreleased]
 
+### Added
+
+- `braze.documentation.all()` prints every endpoint group.
+- The `documentation` group covers every endpoint method, adding `send.campaign()`,
+  `send.canvas_message()`, `user.track_batch()`, `user.track_bulk()` and `user.identify()`. Each
+  entry now shows the Fuse call and the Braze HTTP method and path; a test checks every public
+  endpoint method has an entry that matches the path it sends to.
+
+### Fixed
+
+- `documentation` links and descriptions match the current Braze docs: the campaign list entry
+  had its description in place of its link, and the `email.delete_subscription_state()` and
+  `email.list_subscription_state()` pages, which Braze no longer publishes, link to archived
+  copies.
+
 ## [0.10.0] - 2026-12-10
 
 ### Added
