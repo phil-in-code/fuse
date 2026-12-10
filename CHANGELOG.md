@@ -8,6 +8,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). While the
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-10
+
 ### Added
 
 - Sphinx documentation in `docs/`: getting started, a user guide, an API reference generated from
@@ -153,7 +155,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). While the
 
 - The Fuse SDK for the Braze REST API.
 
-[unreleased]: https://github.com/phil-in-code/fuse/compare/v0.9.1...HEAD
+[unreleased]: https://github.com/phil-in-code/fuse/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/phil-in-code/fuse/compare/v0.9.1...v0.10.0
 [0.9.1]: https://github.com/phil-in-code/fuse/compare/v0.9.0...v0.9.1
 [0.9.0]: https://github.com/phil-in-code/fuse/compare/d496467...v0.9.0
 [0.8.4]: https://github.com/phil-in-code/fuse/commit/d496467
