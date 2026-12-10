@@ -43,8 +43,9 @@ def recipient(
     :param alias_label: The alias label for the recipient, used in conjunction
         with `alias_name`.
     :param prioritization: Prioritization values (strings or
-        :class:`Prioritization` members) for an email recipient. Defaults to
-        `most_recently_updated` when `email` is given without one.
+        :class:`~fuse.endpoints.models.common.Prioritization` members) for
+        an email recipient. Defaults to `most_recently_updated` when `email`
+        is given without one.
     :param trigger_properties: A dictionary defining optional trigger property
         overrides.
     :param canvas_entry_properties: Optional dictionary of properties to override

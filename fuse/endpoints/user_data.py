@@ -602,10 +602,10 @@ class UserData(ClientCore):
         :type email: str
         :param merge_prioritization: A list of prioritization rules for the profile to be merged.
             Defaults to ['unidentified', 'most_recently_updated'] if not specified.
-        :type merge_prioritization: List[str], optional
+        :type merge_prioritization: list[str] | None
         :param keep_prioritization: A list of prioritization rules for the profile to retain.
             Defaults to ['identified', 'most_recently_updated'] if not specified.
-        :type keep_prioritization: List[str], optional
+        :type keep_prioritization: list[str] | None
         :return: The response from the API indicating the result of the merge operation.
         :rtype: BrazeResponse
         """

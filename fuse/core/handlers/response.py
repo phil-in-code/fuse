@@ -23,7 +23,7 @@ class BrazeResponse:
     available.
 
     :ivar response: The original response object returned by the HTTP request.
-    :type response: Response
+    :type response: requests.Response
     :ivar _json_error: The error detail, if encountered during JSON parsing.
     :type json_error: Optional[str]
     :ivar _json: Parsed JSON content of the response, if present.
@@ -118,7 +118,7 @@ class BrazeResponse:
         may be in byte format.
 
         :return: The raw HTTP response content, as received in the `Response`.
-        :rtype: Response.content
+        :rtype: bytes
         """
 
         return self.response.content
@@ -131,7 +131,7 @@ class BrazeResponse:
         abstractions.
 
         :returns: The original HTTP response object encapsulated within this class.
-        :rtype: Response
+        :rtype: requests.Response
         """
 
         return self.response
@@ -159,7 +159,7 @@ class BrazeResponse:
         interfacing regardless of capitalization in header keys.
 
         :return: Case-insensitive dictionary of HTTP response headers.
-        :rtype: CaseInsensitiveDict[str]
+        :rtype: requests.structures.CaseInsensitiveDict
         """
 
         return self.response.headers

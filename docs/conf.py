@@ -44,6 +44,14 @@ autodoc_typehints = "description"
 autodoc_class_signature = "separated"
 autoclass_content = "class"
 
+# Fail the build (with -W) on any cross-reference that doesn't resolve,
+# such as a docstring type that names no documented class.
+nitpicky = True
+nitpick_ignore = [
+    # requests documents Response but not its CaseInsensitiveDict.
+    ("py:class", "requests.structures.CaseInsensitiveDict"),
+]
+
 intersphinx_mapping = {
     "python": ("https://docs.python.org/3", None),
     "requests": ("https://requests.readthedocs.io/en/latest/", None),

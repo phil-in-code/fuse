@@ -85,7 +85,7 @@ def _http_request(
     :param data: Data payload for POST requests or URL parameters for GET requests.
     :type data: Any
     :param headers: Optional dictionary of HTTP headers to include in the request.
-    :type headers: dict, optional
+    :type headers: dict | None
     :param timeout: Connection timeout in seconds; the read timeout will be set as
         double this value.
     :type timeout: int

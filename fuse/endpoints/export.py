@@ -251,13 +251,13 @@ class Canvas(ClientCore):
         :type end_date: str
         :param days: Optional parameter specifying the number of days for export.
             Must be between 1 and 14 if provided. Overrides `start_date`.
-        :type days: int, optional
+        :type days: int | None
         :param include_variant_breakdown: Whether to include breakdown by canvas variants.
-        :type include_variant_breakdown: bool, optional
+        :type include_variant_breakdown: bool
         :param include_step_breakdown: Whether to include breakdown by steps in the canvas.
-        :type include_step_breakdown: bool, optional
+        :type include_step_breakdown: bool
         :param include_deleted_step_data: Whether to include data for deleted steps in the canvas.
-        :type include_deleted_step_data: bool, optional
+        :type include_deleted_step_data: bool
         :return: Returns a BrazeResponse object containing the exported data.
         :rtype: BrazeResponse
         :raises CanvasExportError: If the scope is not 'analytics' or 'summary'.
@@ -387,7 +387,7 @@ class CustomEvents(ClientCore):
 
         :param page: The page number for paginated results. If None, retrieves
             the first page or un-paginated results.
-        :type page: int, optional
+        :type page: int | None
         :return: The response object from the API containing the list of events
             and related details.
         :rtype: BrazeResponse
@@ -422,16 +422,16 @@ class CustomEvents(ClientCore):
         :type days: int
         :param unit: Optional time unit to refine the granularity of analytics data (e.g., daily, weekly).
             Defaults to None if not specified.
-        :type unit: str, optional
+        :type unit: str | None
         :param end_date: An optional end date for the data series in string format. If not provided, the
             data will be fetched up to the current date.
-        :type end_date: str, optional
+        :type end_date: str | None
         :param app_id: An optional application identifier to filter the analytics data by a specific app.
             Defaults to None if not specified.
-        :type app_id: str, optional
+        :type app_id: str | None
         :param segment_id: An optional segment identifier to filter the analytics data by a specific segment.
             Defaults to None if not specified.
-        :type segment_id: str, optional
+        :type segment_id: str | None
         :return: An instance of BrazeResponse containing the retrieved analytics data.
             This response encapsulates the API's raw response and any metadata.
         :rtype: BrazeResponse
@@ -486,11 +486,11 @@ class KPIs(ClientCore):
         :param end_date: The optional ending date for the data retrieval in the format
                          "YYYY-MM-DD". If not provided, the current date is used.
                          Defaults to None.
-        :type end_date: str, optional
+        :type end_date: str | None
         :param app_id: The optional application ID for which the user data is to be
                        fetched. If not provided, the method fetches data without filtering
                        for a specific app. Defaults to None.
-        :type app_id: str, optional
+        :type app_id: str | None
         :return: A BrazeResponse object that contains the daily new user data series as
                  retrieved from the Braze platform.
         :rtype: BrazeResponse
@@ -520,10 +520,10 @@ class KPIs(ClientCore):
         :type days: int
         :param end_date: Optional parameter specifying the ending date (in ISO 8601 format)
             for the data series. If not provided, Braze uses the current date as the end date.
-        :type end_date: str, optional
+        :type end_date: str | None
         :param app_id: An optional parameter specifying the application ID for which the DAU
             statistics should be fetched. If not provided, DAU data for the default app is retrieved.
-        :type app_id: str, optional
+        :type app_id: str | None
         :return: A BrazeResponse object containing the DAU data series for the requested parameters.
         :rtype: BrazeResponse
         """
@@ -551,10 +551,10 @@ class KPIs(ClientCore):
         :param days: The number of days to measure monthly active users, used to define the time span of the data series.
         :type days: int
         :param end_date: The optional ending date for the collected data (format: YYYY-MM-DD).
-        :type end_date: str, optional
+        :type end_date: str | None
         :param app_id: The optional application ID for which the metrics will be fetched. If not provided,
             default app ID is used.
-        :type app_id: str, optional
+        :type app_id: str | None
         :return: A response containing the data series of monthly active users metrics.
         :rtype: BrazeResponse
         """
@@ -619,7 +619,7 @@ class Purchases(ClientCore):
         It accepts an optional `page` parameter to specify the page of results to retrieve.
 
         :param page: Optional; The page number for paginated results.
-        :type page: str, optional
+        :type page: str | None
         :return: A BrazeResponse object containing the result of the product list request.
         :rtype: BrazeResponse
         """
@@ -851,16 +851,16 @@ class Sessions(ClientCore):
         :type days: int
         :param unit: The unit of time to be used for the data series (e.g.,
             day, week, month). Optional.
-        :type unit: str, optional
+        :type unit: str | None
         :param end_date: The ISO-8601 formatted string representing the end
             date for the data series. Optional.
-        :type end_date: str, optional
+        :type end_date: str | None
         :param app_id: The application's unique identifier to filter the
             session data. Optional.
-        :type app_id: str, optional
+        :type app_id: str | None
         :param segment_id: The identifier for a specific segment to filter the
             session data. Optional.
-        :type segment_id: str, optional
+        :type segment_id: str | None
         :return: A BrazeResponse object containing the session data series for
             the given parameters.
         :rtype: BrazeResponse
@@ -917,19 +917,19 @@ class Users(ClientCore):
         relevant user profile data.
 
         :param external_ids: List of external IDs to identify the users.
-        :type external_ids: List[str], optional
+        :type external_ids: list[str] | None
         :param user_aliases: List of dictionaries containing user alias information.
-        :type user_aliases: List[dict], optional
+        :type user_aliases: list[dict] | None
         :param device_id: Device identifier to identify an individual user.
-        :type device_id: str, optional
+        :type device_id: str | None
         :param braze_id: Braze-specific identifier for the user.
-        :type braze_id: str, optional
+        :type braze_id: str | None
         :param email_address: Email address associated with the user profile.
-        :type email_address: str, optional
+        :type email_address: str | None
         :param phone: Phone number associated with the user profile.
-        :type phone: str, optional
+        :type phone: str | None
         :param fields_to_export: List of fields to export from the user profile.
-        :type fields_to_export: List[str], optional
+        :type fields_to_export: list[str] | None
         :return: A response object encapsulating the results of the API call.
         :rtype: BrazeResponse
         :raises UserExportError: If no identifier is present in the request.
@@ -1041,11 +1041,11 @@ class Users(ClientCore):
         :param callback_endpoint: The optional URL endpoint to which the export completion
             callback will be sent.
             Defaults to None.
-        :type callback_endpoint: str, optional
+        :type callback_endpoint: str | None
         :param output_format: The optional parameter that specifies the desired format in
             which the data should be exported (e.g., "csv", "json").
             Defaults to None.
-        :type output_format: str, optional
+        :type output_format: str | None
         :return: A BrazeResponse object containing the server's response to the export
             request.
         :rtype: BrazeResponse
