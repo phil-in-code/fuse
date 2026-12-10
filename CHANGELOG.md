@@ -8,6 +8,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). While the
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-10
+
 ### Added
 
 - `braze.documentation.all()` prints every endpoint group.
@@ -170,7 +172,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). While the
 
 - The Fuse SDK for the Braze REST API.
 
-[unreleased]: https://github.com/phil-in-code/fuse/compare/v0.10.0...HEAD
+[unreleased]: https://github.com/phil-in-code/fuse/compare/v0.11.0...HEAD
+[0.11.0]: https://github.com/phil-in-code/fuse/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/phil-in-code/fuse/compare/v0.9.1...v0.10.0
 [0.9.1]: https://github.com/phil-in-code/fuse/compare/v0.9.0...v0.9.1
 [0.9.0]: https://github.com/phil-in-code/fuse/compare/d496467...v0.9.0
