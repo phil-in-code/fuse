@@ -25,6 +25,14 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). While the
 - `template.list()` raises `OutOfBoundsError` for a `limit` over 1,000, Braze's maximum, instead
   of sending the request.
 
+### Fixed
+
+- Boolean query parameters reach Braze as `true` or `false`. `requests` wrote them as `True`, so
+  the `include_variant_breakdown`, `include_step_breakdown` and `include_deleted_step_data` flags
+  of `export_canvas.export()`, and `archived` on `export_campaigns.list()` and
+  `export_canvas.list()`, were sent as `...=True`, which Braze's boolean parameters may not
+  accept.
+
 ## [0.12.0] - 2026-12-10
 
 ### Deprecated

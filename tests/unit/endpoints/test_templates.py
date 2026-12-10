@@ -210,8 +210,8 @@ def test_identifier_is_required(client, sent, method, kwargs, field) -> None:
             },
             {
                 "content_block_id": "cb1",
-                "include_inclusion_data": "true",
-                "include_has_translatable_content": "true",
+                "include_inclusion_data": True,
+                "include_has_translatable_content": True,
             },
         ),
     ],

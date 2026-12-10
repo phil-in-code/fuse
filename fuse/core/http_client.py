@@ -56,6 +56,22 @@ def create_session(max_retries: int = 3) -> requests.Session:
     return session
 
 
+def _query_params(data: Any) -> Any:
+    """Returns GET data ready for the query string.
+
+    ``requests`` writes Python's ``True`` as ``True``, but Braze's query
+    parameters are typed as JSON booleans and expect ``true`` or ``false``,
+    as in ``/canvas/data_series?include_step_breakdown=true``.
+    """
+
+    if not isinstance(data, dict):
+        return data
+    return {
+        key: str(value).lower() if isinstance(value, bool) else value
+        for key, value in data.items()
+    }
+
+
 def _http_request(
     url: str,
     method: str,
@@ -99,7 +115,11 @@ def _http_request(
 
     method = method.upper()
     # Only GET sends its data as query parameters; other methods send a body.
-    params, data = (data, None) if method == HTTP.Method.get else (None, data)
+    params, data = (
+        (_query_params(data), None)
+        if method == HTTP.Method.get
+        else (None, data)
+    )
 
     conn_timeout = timeout
     read_timeout = conn_timeout * 2
