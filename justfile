@@ -6,7 +6,7 @@ VENV_BIN := if os() == "windows" { VENV_NAME / "Scripts" } else { VENV_NAME / "b
 export PATH := `pwd` / VENV_BIN + ":" + env('PATH')
 
 # Code that CI lints and formats (pyright's paths are in pyproject.toml).
-SRC := "fuse tests tools examples"
+SRC := "fuse tests tools examples docs"
 
 _default:
     just --list --unsorted
@@ -28,6 +28,11 @@ coverage: install-test-deps
 coverage-html: coverage
     coverage html
     echo "open htmlcov/index.html"
+
+# ⭐ build the HTML documentation into docs/_build/html (warnings fail the build)
+docs: install-docs-deps
+    sphinx-build -W --keep-going -b html docs docs/_build/html
+    echo "open docs/_build/html/index.html"
 
 # run a single test by name
 test-one test_name: install-test-deps
@@ -60,7 +65,7 @@ format-check: install-dev-deps
 
 # remove venv & build artifacts
 clean:
-    rm -rf {{ VENV_NAME }} venv .tox build dist *.egg-info .pytest_cache .ruff_cache .coverage htmlcov
+    rm -rf {{ VENV_NAME }} venv .tox build dist *.egg-info .pytest_cache .ruff_cache .coverage htmlcov docs/_build
 
 # blow away and reinstall virtual env
 reset: clean && venv
@@ -76,6 +81,9 @@ install-dev-deps: (install "-r" "requirements-dev.txt")
 
 # install everything for unit tests (matches CI)
 install-test-deps: (install "pytest==8.*" "coverage==7.*" "orjson==3.10.*")
+
+# install Sphinx and the documentation theme
+install-docs-deps: (install "-e" ".[docs]")
 
 # install dependencies to build the package
 # twine 6.1+ reads the Metadata 2.4 License-Expression field

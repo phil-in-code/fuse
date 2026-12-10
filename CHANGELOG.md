@@ -8,6 +8,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). While the
 
 ## [Unreleased]
 
+### Added
+
+- Sphinx documentation in `docs/`: getting started, a user guide, an API reference generated from
+  the docstrings, and the changelog. Build it with `just docs`; CI builds it on every push and
+  pull request and uploads the HTML as the `docs-html` artifact.
+
 ## [0.9.1] - 2026-12-09
 
 ### Changed

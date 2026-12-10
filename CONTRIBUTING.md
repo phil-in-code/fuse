@@ -47,7 +47,8 @@ method or group needs:
 - [ ] For a new group: a `cached_property` on `BrazeClient` built with `self._group(...)`, a row in
       the README's endpoint table and a section in `fuse/endpoints/documentation.py`.
 - [ ] Tests for the payload and every validation rule (see [Tests](#tests)).
-- [ ] README and `examples/` updated if the change affects them.
+- [ ] README, `docs/` and `examples/` updated if the change affects them. The API reference is
+      generated from docstrings, so check `just docs` builds without warnings.
 
 ## Dependencies
 
@@ -76,13 +77,14 @@ ones you'll use most are:
 | `just typecheck` | `pyright` with the settings in `pyproject.toml` |
 | `just lint-fix` | Ruff fixes it can apply automatically |
 | `just test-all` | The tests on Python 3.11, 3.12 and 3.13 with tox |
+| `just docs` | The Sphinx documentation in `docs/_build/html`; warnings fail the build |
 
 Without `just`:
 
 ```sh
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e ".[json]" -r requirements-dev.txt
-ruff format fuse tests tools examples && ruff check fuse tests tools examples && pyright
+ruff format fuse tests tools examples docs && ruff check fuse tests tools examples docs && pyright
 coverage run -m pytest && coverage report
 ```
 
