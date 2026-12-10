@@ -135,9 +135,23 @@ class RequestFields:
     class Template:
         """Template fields."""
 
+        body = "body"
+        content = "content"
+        content_block_id = "content_block_id"
+        description = "description"
         email_template_id = "email_template_id"
+        include_has_translatable_content = "include_has_translatable_content"
+        include_inclusion_data = "include_inclusion_data"
         modified_after = "modified_after"
         modified_before = "modified_before"
+        name = "name"
+        plaintext_body = "plaintext_body"
+        preheader = "preheader"
+        should_inline_css = "should_inline_css"
+        state = "state"
+        subject = "subject"
+        tags = "tags"
+        template_name = "template_name"
 
     class User:
         """User fields."""

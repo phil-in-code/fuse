@@ -108,7 +108,7 @@ client's settings and HTTP session.
 | `schedule` | [Schedule messages](https://www.braze.com/docs/api/endpoints/messaging/schedule_messages) | `list_upcoming_campaigns` |
 | `email` | [Email lists and addresses](https://www.braze.com/docs/api/endpoints/email) | `blocklist_email`, `change_subscription_status`, `list_hard_bounces`, `list_unsubscribed`, `remove_hard_bounce`, `remove_spam`; deprecated: `list_subscription_state`, `delete_subscription_state` |
 | `subscription` | [Subscription groups](https://www.braze.com/docs/api/endpoints/subscription_groups) | `list_groups`, `status` |
-| `template` | [Templates](https://www.braze.com/docs/api/endpoints/templates) (reporting only) | `list`, `information` |
+| `template` | [Templates](https://www.braze.com/docs/api/endpoints/templates): email templates and Content Blocks | `list`, `information`, `create`, `update`, `list_content_blocks`, `content_block_information`, `create_content_block`, `update_content_block` |
 | `export_campaigns` | [Export: campaigns](https://www.braze.com/docs/api/endpoints/export/campaigns) | `list`, `details`, `analytics`, `send` |
 | `export_canvas` | [Export: Canvas](https://www.braze.com/docs/api/endpoints/export/canvas) | `list`, `details`, `export` |
 | `export_custom_events` | [Export: custom events](https://www.braze.com/docs/api/endpoints/export/custom_events) | `list`, `analytics` |

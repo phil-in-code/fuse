@@ -405,6 +405,48 @@ TEMPLATES = Section(
             f"{_DOCS}/templates/email_templates/"
             "get_see_email_template_information/",
         ),
+        Endpoint(
+            "braze.template.create()",
+            "POST /templates/email/create",
+            "Creates an email template on the Braze dashboard. The response "
+            "includes its email_template_id, for later updates.",
+            f"{_DOCS}/templates/email_templates/post_create_email_template/",
+        ),
+        Endpoint(
+            "braze.template.update()",
+            "POST /templates/email/update",
+            "Updates an email template on the Braze dashboard.",
+            f"{_DOCS}/templates/email_templates/post_update_email_template/",
+        ),
+        Endpoint(
+            "braze.template.list_content_blocks()",
+            "GET /content_blocks/list",
+            "Lists your existing Content Blocks.",
+            f"{_DOCS}/templates/content_blocks_templates/"
+            "get_list_email_content_blocks/",
+        ),
+        Endpoint(
+            "braze.template.content_block_information()",
+            "GET /content_blocks/info",
+            "Gets information on a Content Block, optionally with the "
+            "campaigns and Canvases that include it.",
+            f"{_DOCS}/templates/content_blocks_templates/"
+            "get_see_email_content_blocks_information/",
+        ),
+        Endpoint(
+            "braze.template.create_content_block()",
+            "POST /content_blocks/create",
+            "Creates a Content Block.",
+            f"{_DOCS}/templates/content_blocks_templates/"
+            "post_create_email_content_block/",
+        ),
+        Endpoint(
+            "braze.template.update_content_block()",
+            "POST /content_blocks/update",
+            "Updates a Content Block.",
+            f"{_DOCS}/templates/content_blocks_templates/"
+            "post_update_content_block/",
+        ),
     ),
 )
 
