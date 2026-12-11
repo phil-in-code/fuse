@@ -82,8 +82,8 @@ install-dev-deps: (install "-r" "requirements-dev.txt")
 # install everything for unit tests (matches CI)
 install-test-deps: (install "pytest==8.*" "coverage==7.*" "orjson==3.10.*")
 
-# install Sphinx and the documentation theme
-install-docs-deps: (install "-e" ".[docs]")
+# install Sphinx and the documentation theme (pip 25.1+ reads --group)
+install-docs-deps: (install "pip>=25.1") (install "--group" "docs")
 
 # install dependencies to build the package
 # twine 6.1+ reads the Metadata 2.4 License-Expression field

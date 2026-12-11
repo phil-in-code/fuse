@@ -61,7 +61,10 @@ Issues = "https://github.com/phil-in-code/fuse/issues"
 [project.optional-dependencies]
 # A range, not a pin: users may need a newer orjson for other packages.
 json = ["orjson>=3.10,<4"]
-# Build the documentation with `just docs`.
+
+[dependency-groups]
+# Contributor tools, not package features (PEP 735): installed with
+# `pip install --group docs` (pip 25.1+) by `just docs` and CI.
 docs = ["sphinx==9.*", "myst-parser==5.*", "furo>=2025.12"]
 
 [tool.coverage.run]
