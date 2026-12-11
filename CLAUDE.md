@@ -26,7 +26,8 @@ Without `just`: `ruff check fuse tests tools examples docs`,
 
 CI (`.github/workflows/ci.yml`) runs Ruff and Pyright on `fuse`, `tests`, `tools`, `examples` and
 `docs`, builds the docs with warnings as errors, and runs the tests under coverage on 3.11-3.13, failing below 90% branch coverage (`fail_under` in
-`pyproject.toml`). Tagging `v*` runs `.github/workflows/release.yml`.
+`pyproject.toml`). Tagging `v*` runs `.github/workflows/release.yml`, which publishes to PyPI (TestPyPI for a
+pre-release tag) and creates the GitHub release.
 
 ## Layout
 
@@ -71,6 +72,7 @@ releasing (`just bump`, then `just tag`) is the maintainer's call. See "Releasin
 - Python 3.11+ (`requires-python = ">=3.11"`); Ruff with line length 79 and the `UP` rules.
 - One runtime dependency, `requests`. `orjson` is optional (`[json]` extra). Don't add
   dependencies without asking.
-- The package isn't on PyPI; it installs from GitHub. Never upload it anywhere.
+- The package is published to PyPI only by `release.yml`, through Trusted Publishing. Never
+  upload it by hand (`twine upload` is denied in `.claude/settings.json`) or add PyPI API tokens.
 - Braze's documentation is the source of truth for paths, field names and limits. Check the
   endpoint's page before changing a payload, and link it in the docstring.

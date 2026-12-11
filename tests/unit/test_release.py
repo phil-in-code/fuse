@@ -133,6 +133,39 @@ def test_bump_refuses_an_existing_version(project: Project) -> None:
     assert project.version_file.read_text() == "1.2.0\n"
 
 
+def test_a_prerelease_leaves_the_unreleased_entries(project: Project):
+    assert release.bump(project, "1.3.0-rc.1") == "1.3.0-rc.1"
+
+    assert project.version_file.read_text() == "1.3.0-rc.1\n"
+    assert '__version__ = "1.3.0-rc.1"' in project.init_file.read_text()
+    changelog = project.changelog.read_text()
+    assert changelog == CHANGELOG
+    assert release.check(project, tag="v1.3.0-rc.1") == "1.3.0-rc.1"
+    assert release.version_notes(changelog, "1.3.0-rc.1") == (
+        "### Added\n\n- A thing."
+    )
+
+    # The release itself then takes the Unreleased entries.
+    assert release.bump(project, "patch", date="2026-02-03") == "1.3.0"
+    changelog = project.changelog.read_text()
+    assert "## [Unreleased]\n\n## [1.3.0] - 2026-02-03\n" in changelog
+    assert f"[1.3.0]: {REPO}/compare/v1.2.0...v1.3.0" in changelog
+    assert release.check(project, tag="v1.3.0") == "1.3.0"
+
+
+def test_a_prerelease_needs_unreleased_entries(project: Project) -> None:
+    release.bump(project, "minor", date="2026-02-03")
+
+    with pytest.raises(ReleaseError, match="for 1.4.0-rc.1"):
+        release.bump(project, "1.4.0-rc.1")
+    assert project.version_file.read_text() == "1.3.0\n"
+
+    project.version_file.write_text("1.4.0-rc.1\n")
+    project.init_file.write_text('__version__ = "1.4.0-rc.1"\n')
+    with pytest.raises(ReleaseError, match="for 1.4.0-rc.1"):
+        release.check(project)
+
+
 def test_bump_needs_the_unreleased_link(project: Project) -> None:
     project.changelog.write_text(CHANGELOG.split("[unreleased]:")[0])
 

@@ -1,8 +1,15 @@
 name: Release
 
-# Pushing a tag such as v1.2.3 (or v1.2.3-rc.1) checks it against VERSION and
-# CHANGELOG.md, runs the tests, builds the package and publishes a GitHub
-# release with the changelog entry as its notes. Nothing goes to PyPI.
+# Pushing a tag such as v1.2.3 checks it against VERSION and CHANGELOG.md,
+# runs the tests, builds the package, publishes it to PyPI and then
+# publishes a GitHub release with the changelog entry as its notes.
+#
+# A pre-release tag such as v1.2.3-rc.1 is a trial run: it publishes to
+# TestPyPI instead, and its GitHub release is marked as a pre-release.
+#
+# Publishing uses Trusted Publishing, so there are no API tokens: PyPI and
+# TestPyPI trust this file (release.yml) running in the `pypi` or
+# `testpypi` environment. See "Releasing" in CONTRIBUTING.md.
 on:
   push:
     tags: ["v[0-9]+.[0-9]+.[0-9]+*"]
@@ -11,10 +18,10 @@ permissions:
   contents: read
 
 jobs:
-  release:
+  build:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
+    outputs:
+      prerelease: ${{ steps.kind.outputs.prerelease }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -27,18 +34,68 @@ jobs:
         run: python tools/release.py check --tag "$GITHUB_REF_NAME"
       - name: Check the tagged commit is on main
         run: git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+      - name: Check whether the tag is a pre-release
+        id: kind
+        run: |
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then
+            echo "prerelease=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "prerelease=false" >> "$GITHUB_OUTPUT"
+          fi
 
-      - run: pip install -e ".[json]" "pytest==8.*" "build==1.*"
+      - run: pip install -e ".[json]" "pytest==8.*" "build==1.*" "twine>=6.1"
       - run: pytest
       - run: python -m build
+      - run: twine check --strict dist/*
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    # The environment name must match the trusted publisher on each index.
+    environment:
+      name: ${{ needs.build.outputs.prerelease == 'true' && 'testpypi' || 'pypi' }}
+      url: ${{ needs.build.outputs.prerelease == 'true' && 'https://test.pypi.org/p/braze-fuse' || 'https://pypi.org/p/braze-fuse' }}
+    permissions:
+      # Lets the job request the OIDC token that PyPI trusts.
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: ${{ needs.build.outputs.prerelease == 'true' && 'https://test.pypi.org/legacy/' || 'https://upload.pypi.org/legacy/' }}
+
+  # After publishing, so a GitHub release always has its package on the index.
+  github-release:
+    needs: [build, publish]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
 
       - name: Publish the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
+          PRERELEASE: ${{ needs.build.outputs.prerelease }}
         run: |
           version="${GITHUB_REF_NAME#v}"
           python tools/release.py notes "$version" > notes.md
           prerelease=()
-          if [[ "$version" == *-* ]]; then prerelease=(--prerelease); fi
+          if [[ "$PRERELEASE" == true ]]; then prerelease=(--prerelease); fi
           gh release create "$GITHUB_REF_NAME" dist/* \
             --title "$GITHUB_REF_NAME" --notes-file notes.md "${prerelease[@]}"

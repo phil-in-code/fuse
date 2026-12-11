@@ -4,6 +4,10 @@ The version lives in ``VERSION`` (read by the build) and is mirrored in
 ``fuse.__version__`` (sent in the User-Agent header). ``CHANGELOG.md``
 follows Keep a Changelog 1.1.0, and releases are tagged ``v<version>``.
 
+A pre-release, such as ``1.2.3-rc.1``, is a trial run of the next release:
+it doesn't get a changelog entry of its own. Its notes are the Unreleased
+entries, which stay in place for the release itself to take.
+
 Usage::
 
     python tools/release.py bump minor        # or major, patch, 1.2.3
@@ -118,6 +122,13 @@ def _precedence(version: str) -> tuple:
     return (*core, 0, ids)
 
 
+def is_prerelease(version: str) -> bool:
+    """Whether ``version`` has a pre-release suffix, such as ``-rc.1``."""
+
+    match = SEMVER.match(version)
+    return bool(match and match["prerelease"])
+
+
 def _body(changelog: str, heading: re.Match[str]) -> str:
     """Returns the text from ``heading`` to the next section or the links."""
 
@@ -149,6 +160,25 @@ def release_notes(changelog: str, version: str) -> str:
     notes = _body(changelog, heading)
     if not notes:
         raise ReleaseError(f"the CHANGELOG.md entry for {version} is empty")
+    return notes
+
+
+def version_notes(changelog: str, version: str) -> str:
+    """Returns the release notes for ``version``.
+
+    A release's notes are its changelog entry. A pre-release has no entry
+    of its own, so its notes are the Unreleased entries.
+
+    :raises ReleaseError: If there are no notes for ``version``.
+    """
+
+    if not is_prerelease(version):
+        return release_notes(changelog, version)
+    notes = unreleased_notes(changelog)
+    if not notes:
+        raise ReleaseError(
+            f"nothing under '## [Unreleased]' in CHANGELOG.md for {version}"
+        )
     return notes
 
 
@@ -192,7 +222,8 @@ def bump(project: Project, part: str, date: str | None = None) -> str:
     """Releases the Unreleased changes as a new version.
 
     Updates ``VERSION``, ``fuse.__version__`` and ``CHANGELOG.md``; it
-    doesn't commit or tag.
+    doesn't commit or tag. A pre-release leaves ``CHANGELOG.md`` as it is,
+    but still needs Unreleased entries for its notes.
 
     :return: The new version.
     """
@@ -201,7 +232,11 @@ def bump(project: Project, part: str, date: str | None = None) -> str:
     version = next_version(current, part)
     date = date or datetime.now(UTC).date().isoformat()
 
-    changelog = release_changelog(project.changelog.read_text(), version, date)
+    changelog = project.changelog.read_text()
+    if is_prerelease(version):
+        version_notes(changelog, version)
+    else:
+        changelog = release_changelog(changelog, version, date)
     init = project.init_file.read_text()
     if not INIT_VERSION.search(init):
         raise ReleaseError("fuse/__init__.py has no __version__ line")
@@ -231,7 +266,7 @@ def check(project: Project, tag: str | None = None) -> str:
             f"fuse.__version__ is {found}, but VERSION is {version}"
         )
 
-    release_notes(project.changelog.read_text(), version)
+    version_notes(project.changelog.read_text(), version)
 
     if tag is not None and tag != f"v{version}":
         raise ReleaseError(f"tag {tag} doesn't match VERSION v{version}")
@@ -274,7 +309,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"OK: {version}")
         else:
             version = args.version or project.version()
-            print(release_notes(project.changelog.read_text(), version))
+            print(version_notes(project.changelog.read_text(), version))
     except ReleaseError as e:
         print(f"error: {e}", file=sys.stderr)
         return 1

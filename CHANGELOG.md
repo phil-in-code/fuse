@@ -8,6 +8,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). While the
 
 ## [Unreleased]
 
+### Added
+
+- Fuse is published on [PyPI](https://pypi.org/project/braze-fuse/): `pip install braze-fuse`.
+
 ### Changed
 
 - The `json` extra accepts any orjson 3 release from 3.10 on, instead of only 3.10.x, so
