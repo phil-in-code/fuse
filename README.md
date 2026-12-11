@@ -17,6 +17,9 @@ Fuse is a Python SDK for the [Braze REST API](https://www.braze.com/docs/api/bas
 applications, data pipelines and scheduled jobs typed, documented access to Braze's endpoints,
 grouped the same way as the Braze documentation.
 
+The [documentation](https://braze-fuse.readthedocs.io/) has a getting-started guide and the full
+API reference.
+
 ## Goals
 
 - **Follow the Braze docs.** Endpoint groups and method names mirror the
