@@ -8,6 +8,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). While the
 
 ## [Unreleased]
 
+## [0.14.1] - 2026-12-11
+
 ### Added
 
 - The documentation is published on [Read the Docs](https://braze-fuse.readthedocs.io/). The
@@ -232,7 +234,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). While the
 
 - The Fuse SDK for the Braze REST API.
 
-[unreleased]: https://github.com/phil-in-code/fuse/compare/v0.14.0...HEAD
+[unreleased]: https://github.com/phil-in-code/fuse/compare/v0.14.1...HEAD
+[0.14.1]: https://github.com/phil-in-code/fuse/compare/v0.14.0...v0.14.1
 [0.14.0]: https://github.com/phil-in-code/fuse/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/phil-in-code/fuse/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/phil-in-code/fuse/compare/v0.11.0...v0.12.0
