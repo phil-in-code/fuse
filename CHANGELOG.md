@@ -8,6 +8,16 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). While the
 
 ## [Unreleased]
 
+### Changed
+
+- The `json` extra accepts any orjson 3 release from 3.10 on, instead of only 3.10.x, so
+  `braze-fuse[json]` installs alongside projects that need a newer orjson.
+
+### Removed
+
+- The unused `formatting` extra, which only installed Ruff. Contributors get Ruff from
+  `requirements-dev.txt`.
+
 ## [0.13.0] - 2026-12-11
 
 ### Added
