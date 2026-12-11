@@ -17,6 +17,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). While the
 
 - The unused `formatting` extra, which only installed Ruff. Contributors get Ruff from
   `requirements-dev.txt`.
+- The `docs` extra. The documentation tools are now a `docs` dependency group, which `just docs`
+  installs; without `just`, run `pip install -e . --group docs` (pip 25.1 or later).
 
 ## [0.13.0] - 2026-12-11
 
