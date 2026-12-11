@@ -8,6 +8,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). While the
 
 ## [Unreleased]
 
+### Added
+
+- The documentation is published on [Read the Docs](https://braze-fuse.readthedocs.io/). The
+  README and the PyPI project page link to it, and the README shows the latest version on PyPI.
+
 ## [0.14.0] - 2026-12-11
 
 ### Added
