@@ -8,7 +8,7 @@ The SDK is built on top of the requests library and supports Python 3.11+.
 from __future__ import annotations
 
 # Kept equal to VERSION by `just bump`; checked by the tests and on release.
-__version__ = "0.13.0"
+__version__ = "0.14.0-rc.1"
 
 
 from functools import cached_property
