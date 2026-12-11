@@ -355,13 +355,11 @@ class Templates(ClientCore):
         data: dict[str, Any] = {
             RequestFields.Template.content_block_id: content_block_id
         }
-        # Query parameters: send the lowercase `true` Braze expects, not
-        # Python's `True`.
         if include_inclusion_data:
-            data[RequestFields.Template.include_inclusion_data] = "true"
+            data[RequestFields.Template.include_inclusion_data] = True
         if include_has_translatable_content:
             data[RequestFields.Template.include_has_translatable_content] = (
-                "true"
+                True
             )
 
         return self.api_get("content_blocks/info", data)

@@ -54,3 +54,31 @@ def test_get_sends_query_params(request: mock.Mock) -> None:
 
     assert request.call_args.kwargs["params"] == {"a": 1}
     assert request.call_args.kwargs["data"] is None
+
+
+@mock.patch("fuse.core.http_client.requests.request")
+def test_get_sends_booleans_as_lowercase(request: mock.Mock) -> None:
+    # requests would write Python's True as "True"; Braze expects "true".
+    _http_request(URL, "get", {"a": True, "b": False, "c": 1, "d": "True"})
+
+    assert request.call_args.kwargs["params"] == {
+        "a": "true",
+        "b": "false",
+        "c": 1,
+        "d": "True",
+    }
+
+
+@pytest.mark.parametrize("data", [None, "a=1"])
+@mock.patch("fuse.core.http_client.requests.request")
+def test_get_passes_other_data_through(request: mock.Mock, data) -> None:
+    _http_request(URL, "get", data)
+
+    assert request.call_args.kwargs["params"] == data
+
+
+@mock.patch("fuse.core.http_client.requests.request")
+def test_body_booleans_are_left_to_json(request: mock.Mock) -> None:
+    _http_request(URL, "post", '{"a": true}')
+
+    assert request.call_args.kwargs["data"] == '{"a": true}'
