@@ -7,7 +7,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "braze-fuse"
 dynamic = ["version"]
-description = "SDK for working with the Braze REST-based API."
+description = "Typed Python SDK for the Braze REST API that validates requests before sending them."
 readme = "README.md"
 authors = [
   { name="Phil Davies", email="phil.in.code@gmail.com" },
@@ -17,12 +17,16 @@ license-files = ["LICENSE"]
 requires-python = ">=3.11"
 
 keywords = [
-    "api",
+    "api-client",
     "braze",
+    "braze-api",
+    "customer-engagement",
+    "marketing-automation",
+    "rest",
     "sdk",
-    "tools"
 ]
 classifiers = [
+    "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
     "Natural Language :: English",
     "Programming Language :: Python :: 3",
@@ -50,13 +54,13 @@ version = {file = "VERSION"}
 fuse = ["py.typed"]
 
 [project.urls]
-Repository = "https://github.com/phil-in-code/fuse"
 Homepage = "https://github.com/phil-in-code/fuse"
+Changelog = "https://github.com/phil-in-code/fuse/blob/main/CHANGELOG.md"
 Issues = "https://github.com/phil-in-code/fuse/issues"
 
 [project.optional-dependencies]
-formatting = ["ruff==0.16.*"]
-json = ["orjson==3.10.*"]
+# A range, not a pin: users may need a newer orjson for other packages.
+json = ["orjson>=3.10,<4"]
 # Build the documentation with `just docs`.
 docs = ["sphinx==9.*", "myst-parser==5.*", "furo>=2025.12"]
 
