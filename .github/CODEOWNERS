@@ -1,0 +1,6 @@
+# Code owners are asked to review every pull request that changes the
+# files they own. Later rules take precedence over earlier ones. See
+# https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+
+# The maintainer owns everything.
+* @phil-in-code
