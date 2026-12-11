@@ -6,6 +6,7 @@
 | Category | Badges |
 | --- | --- |
 | **Build** | [![CI](https://github.com/phil-in-code/fuse/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/phil-in-code/fuse/actions/workflows/ci.yml) |
+| **Package** | [![PyPI](https://img.shields.io/pypi/v/braze-fuse?logo=pypi&logoColor=white)](https://pypi.org/project/braze-fuse/) |
 | **Stack** | [![Python](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)](https://www.python.org/) [![requests](https://img.shields.io/badge/requests-2.32+-2C2C2C?logo=python&logoColor=white)](https://requests.readthedocs.io/) [![Braze](https://img.shields.io/badge/Braze-REST_API-212124)](https://www.braze.com/docs/api/basics) |
 | **Code quality** | [![Ruff](https://img.shields.io/badge/Ruff-linter_and_formatter-D7FF64?logo=ruff&logoColor=white)](https://docs.astral.sh/ruff/) [![Typed](https://img.shields.io/badge/typing-PEP_561-3776AB?logo=python&logoColor=white)](https://peps.python.org/pep-0561/) [![Pyright](https://img.shields.io/badge/types-Pyright-3776AB)](https://github.com/microsoft/pyright) |
 | **Testing** | [![pytest](https://img.shields.io/badge/pytest-8.x-0A9EDC?logo=pytest&logoColor=white)](https://docs.pytest.org/) [![Coverage](https://img.shields.io/badge/coverage-%E2%89%A590%25-brightgreen)](https://github.com/phil-in-code/fuse/actions/workflows/ci.yml) |
