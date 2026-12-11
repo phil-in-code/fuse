@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/public/assets/fuse-banner.svg" width="100%"
+  <img src="https://raw.githubusercontent.com/phil-in-code/fuse/main/docs/public/assets/fuse-banner.svg" width="100%"
        alt="Fuse: the FUSE title in chrome lettering beside a green snake in welding goggles fusing a pipe, on a retro neon background">
 </p>
 
@@ -10,7 +10,7 @@
 | **Code quality** | [![Ruff](https://img.shields.io/badge/Ruff-linter_and_formatter-D7FF64?logo=ruff&logoColor=white)](https://docs.astral.sh/ruff/) [![Typed](https://img.shields.io/badge/typing-PEP_561-3776AB?logo=python&logoColor=white)](https://peps.python.org/pep-0561/) [![Pyright](https://img.shields.io/badge/types-Pyright-3776AB)](https://github.com/microsoft/pyright) |
 | **Testing** | [![pytest](https://img.shields.io/badge/pytest-8.x-0A9EDC?logo=pytest&logoColor=white)](https://docs.pytest.org/) [![Coverage](https://img.shields.io/badge/coverage-%E2%89%A590%25-brightgreen)](https://github.com/phil-in-code/fuse/actions/workflows/ci.yml) |
 | **Tooling** | [![just](https://img.shields.io/badge/just-command_runner-2C2C2C?logo=just&logoColor=white)](https://github.com/casey/just) |
-| **License** | [![MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE) |
+| **License** | [![MIT](https://img.shields.io/badge/License-MIT-green)](https://github.com/phil-in-code/fuse/blob/main/LICENSE) |
 
 Fuse is a Python SDK for the [Braze REST API](https://www.braze.com/docs/api/basics). It gives
 applications, data pipelines and scheduled jobs typed, documented access to Braze's endpoints,
@@ -30,23 +30,25 @@ grouped the same way as the Braze documentation.
 
 ## Installation
 
-Install from GitHub:
+Install from [PyPI](https://pypi.org/project/braze-fuse/):
 
 ```sh
-pip install "braze-fuse @ git+https://github.com/phil-in-code/fuse.git"
+pip install braze-fuse
 ```
 
 With the optional [`orjson`](https://github.com/ijl/orjson) JSON backend:
 
 ```sh
-pip install "braze-fuse[json] @ git+https://github.com/phil-in-code/fuse.git"
+pip install "braze-fuse[json]"
 ```
 
-To pin a release, add its tag. [Releases](https://github.com/phil-in-code/fuse/releases) lists the
-tags, and the [changelog](CHANGELOG.md) lists each version's changes:
+To pin a release, give its version, such as `braze-fuse==X.Y.Z`. The
+[changelog](https://github.com/phil-in-code/fuse/blob/main/CHANGELOG.md) lists each version's changes.
+
+To try unreleased changes, install from GitHub:
 
 ```sh
-pip install "braze-fuse @ git+https://github.com/phil-in-code/fuse.git@vX.Y.Z"
+pip install "braze-fuse @ git+https://github.com/phil-in-code/fuse.git"
 ```
 
 Or from a clone of this repository:
@@ -62,8 +64,8 @@ Python **3.11+**. CI tests Python 3.11, 3.12 and 3.13.
 ### Versioning
 
 Fuse follows [Semantic Versioning](https://semver.org/). While the major version is 0, a minor
-release may include breaking changes; [CHANGELOG.md](CHANGELOG.md) marks them **Breaking**.
-Releases are tagged `v<version>` and published as GitHub releases.
+release may include breaking changes; [CHANGELOG.md](https://github.com/phil-in-code/fuse/blob/main/CHANGELOG.md) marks them **Breaking**.
+Releases are tagged `v<version>` and published to PyPI and as GitHub releases.
 
 ## Usage
 
@@ -264,7 +266,7 @@ braze.documentation.export_users()
 braze.documentation.all()
 ```
 
-More examples are in [`examples/`](examples).
+More examples are in [`examples/`](https://github.com/phil-in-code/fuse/tree/main/examples).
 
 ## Development
 
@@ -306,9 +308,9 @@ def test_create_id(client, sent):
     )
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for how to propose changes and what a pull request needs,
-and [SECURITY.md](SECURITY.md) to report a vulnerability.
+See [CONTRIBUTING.md](https://github.com/phil-in-code/fuse/blob/main/CONTRIBUTING.md) for how to propose changes and what a pull request needs,
+and [SECURITY.md](https://github.com/phil-in-code/fuse/blob/main/SECURITY.md) to report a vulnerability.
 
 ## License
 
-[MIT](LICENSE)
+[MIT](https://github.com/phil-in-code/fuse/blob/main/LICENSE)

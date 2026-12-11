@@ -119,18 +119,54 @@ Maintainers only. Fuse uses [Semantic Versioning](https://semver.org/): while th
 `fuse.__version__` mirrors it, and releases are tagged `v<version>`.
 
 1. On an up-to-date `main`, check `## [Unreleased]` in `CHANGELOG.md` is complete.
-2. On a `chore/release-X.Y.Z` branch, run `just bump minor` (or `major`, `patch`, or an explicit
-   version such as `1.0.0-rc.1`). It updates `VERSION` and `fuse.__version__`, and moves the
-   Unreleased entries under a dated `## [X.Y.Z]` heading with a compare link.
+2. On a `chore/release-X.Y.Z` branch, run `just bump minor` (or `major` or `patch`). It updates
+   `VERSION` and `fuse.__version__`, and moves the Unreleased entries under a dated `## [X.Y.Z]`
+   heading with a compare link.
 3. Review the diff, then commit and merge it as `chore: release X.Y.Z`.
 4. On the updated `main`, run `just tag`, which checks the files agree and creates an annotated
    tag, then push it: `git push origin vX.Y.Z`.
 
 Pushing the tag runs the [Release workflow](.github/workflows/release.yml). It checks the tag
-matches `VERSION` and the changelog and is on `main`, runs the tests, builds the package and
-publishes a GitHub release with the changelog entry as its notes and the built files attached. A
-version with a pre-release suffix (`-rc.1`) is published as a pre-release. Nothing is uploaded to
-PyPI.
+matches `VERSION` and the changelog and is on `main`, runs the tests, builds the package,
+publishes it to [PyPI](https://pypi.org/project/braze-fuse/), and then publishes a GitHub release
+with the changelog entry as its notes and the built files attached.
+
+Uploads to PyPI are permanent: a version number can never be used again, even after deleting it.
+Never upload by hand with `twine`; only the Release workflow publishes.
+
+### Trial releases on TestPyPI
+
+To try a release before it goes to PyPI, release a pre-release version first:
+
+1. Run `just bump X.Y.Z-rc.1`, then commit, merge and tag it as above. A pre-release updates
+   `VERSION` and `fuse.__version__` but leaves the changelog alone: its notes are the Unreleased
+   entries.
+2. The tag publishes to [TestPyPI](https://test.pypi.org/project/braze-fuse/) instead of PyPI,
+   and the GitHub release is marked as a pre-release. Python writes the version as `X.Y.Zrc1`.
+3. Check the project page renders the README, then install it in a fresh virtualenv:
+
+   ```sh
+   pip install --index-url https://test.pypi.org/simple/ \
+       --extra-index-url https://pypi.org/simple/ "braze-fuse==X.Y.Zrc1"
+   python -c "import fuse; print(fuse.__version__)"
+   ```
+
+4. If something is wrong, fix it and release `X.Y.Z-rc.2`. When it's right, run `just bump patch`,
+   which releases `X.Y.Z` itself with the Unreleased entries, and continue from step 3 above.
+
+### One-time setup
+
+The Release workflow publishes with
+[Trusted Publishing](https://docs.pypi.org/trusted-publishers/), so there are no API tokens to
+store or rotate. It needs:
+
+- **On PyPI and on TestPyPI:** a trusted publisher for the project `braze-fuse`, with owner
+  `phil-in-code`, repository `fuse`, workflow `release.yml`, and environment `pypi` on PyPI or
+  `testpypi` on TestPyPI. Before the first upload, add it as a
+  [pending publisher](https://docs.pypi.org/trusted-publishers/creating-a-project-through-oidc/)
+  under your account's Publishing settings.
+- **On GitHub:** environments named `pypi` and `testpypi` (Settings, then Environments). Limit
+  them to `v*` tags, and add yourself as a required reviewer on `pypi` to approve each upload.
 
 ## Coding standards
 

@@ -2,18 +2,17 @@
 
 ## Installation
 
-Fuse needs Python 3.11 or later. It isn't on PyPI; install it from GitHub, pinned to a
-[release](https://github.com/phil-in-code/fuse/releases) tag. These docs are for version
-{{ release }}:
+Fuse needs Python 3.11 or later. Install it from [PyPI](https://pypi.org/project/braze-fuse/).
+These docs are for version {{ release }}:
 
 ```sh
-pip install "braze-fuse @ git+https://github.com/phil-in-code/fuse.git@vX.Y.Z"
+pip install braze-fuse
 ```
 
 Add the `json` extra for the optional [orjson](https://github.com/ijl/orjson) backend:
 
 ```sh
-pip install "braze-fuse[json] @ git+https://github.com/phil-in-code/fuse.git@vX.Y.Z"
+pip install "braze-fuse[json]"
 ```
 
 ## Create a client

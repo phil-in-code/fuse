@@ -5,8 +5,8 @@ covers how to report a vulnerability in Fuse and how to use it safely.
 
 ## Supported versions
 
-Fuse isn't published to PyPI; it's installed from this repository. Security fixes go to `main`
-and are released as a new patch version (see [CHANGELOG.md](CHANGELOG.md)), so upgrade to the
+Fuse is published to [PyPI](https://pypi.org/project/braze-fuse/) as `braze-fuse`. Security
+fixes go to `main` and are released as a new patch version (see [CHANGELOG.md](CHANGELOG.md)), so upgrade to the
 latest release.
 
 | Version | Supported |
