@@ -55,6 +55,7 @@ fuse = ["py.typed"]
 
 [project.urls]
 Homepage = "https://github.com/phil-in-code/fuse"
+Documentation = "https://braze-fuse.readthedocs.io/"
 Changelog = "https://github.com/phil-in-code/fuse/blob/main/CHANGELOG.md"
 Issues = "https://github.com/phil-in-code/fuse/issues"
 
